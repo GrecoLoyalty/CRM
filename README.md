@@ -160,3 +160,18 @@ Esto reemplaza tener que crear usuarios manualmente desde Supabase — solo lo n
 - **Una sola Vista de Águila** (`/dashboard/ceo`); `/dashboard/vista-aguila` solo redirige. La pantalla intermedia de “Estrategia de contenido” se quitó: Planificar, Guiones y Marcas cuelgan directo de Análisis.
 - **Bajas limpias:** correr `supabase/migrations/0044_bajas_de_usuarios.sql`. Para quienes ya habías dado de baja antes, pulsa “Rechazar” una vez en el Panel Root (o usa el SQL comentado al final de esa migración).
 - Se quitó `.github/workflows/deploy.yml` (publicaba en GitHub Pages una app que necesita servidor; el despliegue real es Vercel).
+
+---
+
+## 8. Mensajería del equipo y avisos
+
+- **Mensajes** (`/dashboard/mensajes` y botón verde flotante): chats 1 a 1 y grupos con no leídos, palomitas de leído, “en línea”, “escribiendo…”, respuestas, fotos y archivos (hasta 20 MB) y eliminar mensaje. El código está en `src/components/mensajes/`.
+- **Avisos:** tarjetas en pantalla con sonido, contador en la pestaña y campanita que lleva a cada asunto. Cada persona puede silenciar el sonido desde la campanita.
+- **Correos del chat:** solo se mandan a quien no recibió el aviso en ningún dispositivo.
+
+### Para activarlo
+1. Corre `supabase/migrations/0049_mensajeria_equipo.sql` en el SQL Editor **antes** de publicar esta versión.
+2. Ejecuta `npx web-push generate-vapid-keys` una sola vez y agrega a `.env.local` y a Vercel: `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y `VAPID_SUBJECT` (`mailto:` y un correo tuyo). Vuelve a publicar.
+3. Cada persona entra y pulsa **Activar avisos**. En iPhone primero hay que agregar el CRM a la pantalla de inicio y abrirlo desde ahí.
+
+Las tareas que crea automáticamente la base de datos (cadena de Estética, envío a producción) avisan solo con el CRM abierto; las asignadas a mano, los tickets, el calendario y los mensajes también llegan con el CRM cerrado.

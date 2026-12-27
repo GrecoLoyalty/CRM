@@ -1,10 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { enviarMensajeChatCliente } from "@/app/dashboard/chat-actions";
+import { useMensajes } from "@/components/mensajes/MensajesProvider";
+import Icon from "@/components/ui/Icon";
+import { format } from "date-fns";
+import { es } from "date-fns/locale";
 
-export default function ChatWidget({ userId, esCeo }: { userId: string; esCeo: boolean }) {
+export default function ChatWidget({ userId, ocultarBoton }: { userId: string; esCeo: boolean; ocultarBoton?: boolean }) {
+  const { personas } = useMensajes();
+  const final = useRef<HTMLDivElement>(null);
   const [abierto, setAbierto] = useState(false);
   const [clientes, setClientes] = useState<any[]>([]);
   const [clienteId, setClienteId] = useState<string>("");
@@ -54,6 +60,10 @@ export default function ChatWidget({ userId, esCeo }: { userId: string; esCeo: b
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clienteId]);
 
+  useEffect(() => {
+    final.current?.scrollIntoView({ block: "nearest" });
+  }, [mensajes, abierto]);
+
   async function enviar() {
     if (!texto.trim() || !clienteId || enviando) return;
     setEnviando(true);
@@ -83,11 +93,17 @@ export default function ChatWidget({ userId, esCeo }: { userId: string; esCeo: b
           <div className="flex-1 overflow-y-auto p-3 space-y-2">
             {mensajes.map((m) => (
               <div key={m.id} className={`text-sm px-3 py-1.5 rounded-lg max-w-[85%] ${m.autor_id === userId ? "bg-accent/20 ml-auto" : "bg-base-700"} ${m.es_ceo ? "border border-signal-warn/40" : ""}`}>
-                {m.es_ceo && <span className="text-[10px] text-signal-warn block">CEO</span>}
-                {m.contenido}
+                <span className="text-[11px] text-gray-400 block">
+                  {m.autor_id === userId ? "Tú" : personas.find((p) => p.id === m.autor_id)?.nombre_completo || "Equipo"}
+                  {m.es_ceo && <span className="text-signal-warn"> · Dirección</span>}
+                  {" · "}
+                  {format(new Date(m.created_at), "d MMM HH:mm", { locale: es })}
+                </span>
+                <span className="whitespace-pre-wrap break-words">{m.contenido}</span>
               </div>
             ))}
             {clienteId && mensajes.length === 0 && <p className="text-xs text-gray-500 text-center mt-4">Sin mensajes todavía.</p>}
+            <div ref={final} />
           </div>
           {clienteId && (
             <div className="p-2 border-t border-base-600 flex gap-2">
@@ -104,9 +120,17 @@ export default function ChatWidget({ userId, esCeo }: { userId: string; esCeo: b
           )}
         </div>
       )}
-      <button onClick={() => setAbierto(!abierto)} className="w-12 h-12 rounded-full bg-accent text-base-900 font-bold shadow-lg flex items-center justify-center ml-auto">
-        💬
-      </button>
+      {(!ocultarBoton || abierto) && (
+        <button
+          onClick={() => setAbierto(!abierto)}
+          aria-label="Chat de clientes"
+          title="Chat de clientes"
+          aria-expanded={abierto}
+          className="w-14 h-14 rounded-full bg-accent text-base-950 shadow-lg flex items-center justify-center ml-auto"
+        >
+          <Icon name={abierto ? "cerrar" : "clientes"} className="w-6 h-6" />
+        </button>
+      )}
     </div>
   );
 }

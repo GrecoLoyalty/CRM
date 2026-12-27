@@ -29,6 +29,9 @@ const mono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "GRESANOVA OS",
   description: "Sistema de Gestión de Relaciones y Flujo Operativo",
+  manifest: "/manifest.webmanifest",
+  icons: { icon: "/icono-192.png", apple: "/icono-192.png" },
+  appleWebApp: { capable: true, title: "GRESANOVA", statusBarStyle: "black" },
 };
 
 export const viewport: Viewport = {

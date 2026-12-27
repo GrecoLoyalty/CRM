@@ -6,6 +6,7 @@ export type Grupo = { titulo?: string; items: Item[] };
 // Una sola línea de trabajo:
 //   Flujo de producción (cliente de principio a fin) → Mi trabajo (lo mío del día) → Dirección.
 const MI_TRABAJO: Item[] = [
+  { href: "/dashboard/mensajes", label: "Mensajes", icon: "mensajes" },
   { href: "/dashboard/mis-tareas", label: "Mis tareas", icon: "tareas" },
   { href: "/dashboard/tickets", label: "Tickets", icon: "tickets" },
   { href: "/dashboard/calendario", label: "Calendario", icon: "calendario" },

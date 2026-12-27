@@ -6,7 +6,9 @@ import SidebarNav from "@/components/SidebarNav";
 import BannerUrgencia from "@/components/BannerUrgencia";
 import NotificacionesBell from "@/components/shared/NotificacionesBell";
 import ChatWidget from "@/components/shared/ChatWidget";
-import ChatEquipoWidget from "@/components/shared/ChatEquipoWidget";
+import MensajesProvider from "@/components/mensajes/MensajesProvider";
+import PanelMensajes from "@/components/mensajes/PanelMensajes";
+import ActivarAvisos from "@/components/mensajes/ActivarAvisos";
 import Icon from "@/components/ui/Icon";
 import { useSesionPing } from "@/hooks/useSesionPing";
 import { tituloDeRuta } from "@/lib/navegacion";
@@ -28,6 +30,8 @@ export default function DashboardShell({
   const [menuOculto, setMenuOculto] = useState(false);
   const pathname = usePathname();
   const esCeo = perfil.role === "root" || perfil.role === "ceo";
+  // La mensajería ocupa toda la pantalla, sin márgenes ni scroll de página.
+  const enMensajes = pathname === "/dashboard/mensajes";
   const titulo = tituloDeRuta(pathname, perfil.role);
   useSesionPing();
 
@@ -44,7 +48,8 @@ export default function DashboardShell({
   }
 
   return (
-    <div className="min-h-screen bg-base-900 flex">
+    <MensajesProvider userId={userId} sonidoInicial={perfil.sonido_notificaciones !== false}>
+    <div className={clsx("bg-base-900 flex", enMensajes ? "h-[100dvh] overflow-hidden" : "min-h-screen")}>
       {/* Velo al abrir el menú en móvil */}
       {menuAbierto && (
         <div
@@ -67,7 +72,7 @@ export default function DashboardShell({
         <SidebarNav perfil={perfil} onNavigate={() => setMenuAbierto(false)} />
       </div>
 
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 min-h-0">
         {/* ---------- Cabecera ---------- */}
         <header
           className="sticky top-0 z-30 flex items-center gap-3 px-3 md:px-6 h-14
@@ -108,15 +113,18 @@ export default function DashboardShell({
           <NotificacionesBell userId={userId} />
         </header>
 
+        <ActivarAvisos />
+
         {/* ---------- Contenido ---------- */}
-        <main className="flex-1 overflow-y-auto">
+        <main className={clsx("flex-1", enMensajes ? "min-h-0 flex flex-col" : "overflow-y-auto")}>
           {banners.length > 0 && <BannerUrgencia banners={banners} />}
-          <div className="max-w-[1600px] mx-auto p-4 md:p-6 lg:p-8">{children}</div>
+          <div className={enMensajes ? "flex-1 min-h-0" : "max-w-[1600px] mx-auto p-4 md:p-6 lg:p-8"}>{children}</div>
         </main>
       </div>
 
-      <ChatWidget userId={userId} esCeo={esCeo} />
-      <ChatEquipoWidget userId={userId} />
+      <ChatWidget userId={userId} esCeo={esCeo} ocultarBoton={enMensajes} />
+      {!enMensajes && <PanelMensajes />}
     </div>
+    </MensajesProvider>
   );
 }

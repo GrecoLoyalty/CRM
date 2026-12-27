@@ -5,6 +5,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import Icon from "@/components/ui/Icon";
 import { NAV_POR_ROL, resolverActivo } from "@/lib/navegacion";
+import { useMensajes } from "@/components/mensajes/MensajesProvider";
+import { olvidarDispositivo } from "@/lib/push-cliente";
 import type { Perfil } from "@/lib/types";
 import clsx from "clsx";
 
@@ -19,8 +21,11 @@ export default function SidebarNav({
   const router = useRouter();
   const grupos = NAV_POR_ROL[perfil.role] || [];
   const activo = resolverActivo(pathname, grupos);
+  const { totalNoLeidos } = useMensajes();
 
   async function logout() {
+    // Que este dispositivo deje de recibir avisos de quien ya salió.
+    await olvidarDispositivo();
     const supabase = createClient();
     await supabase.auth.signOut();
     router.push("/login");
@@ -113,6 +118,11 @@ export default function SidebarNav({
                         )}
                       />
                       <span className="truncar flex-1">{item.label}</span>
+                      {item.href === "/dashboard/mensajes" && totalNoLeidos > 0 && (
+                        <span className="min-w-5 h-5 px-1.5 rounded-full bg-signal-ok text-base-950 text-[11px] font-bold flex items-center justify-center tabular-nums shrink-0">
+                          {totalNoLeidos > 99 ? "99+" : totalNoLeidos}
+                        </span>
+                      )}
                       {item.paso && (
                         <span
                           className={clsx(

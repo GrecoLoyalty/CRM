@@ -1,5 +1,7 @@
 import { createServiceClient } from "@/lib/supabase/server";
 import { enviarEmail } from "@/lib/email";
+import { enviarPush } from "@/lib/push";
+import { rutaDeAviso } from "@/lib/avisos";
 
 interface NotificacionCRMInput {
   perfilIds: string[];
@@ -9,6 +11,14 @@ interface NotificacionCRMInput {
   mensaje?: string | null;
   detalle?: string | null;
   clienteId?: string | null;
+  /** Adónde lleva el aviso del dispositivo. Por defecto se deduce del tipo. */
+  url?: string;
+  /** Avisos con la misma etiqueta se reemplazan en el dispositivo. */
+  etiqueta?: string;
+  /** false: no lo guarda en la campanita (el chat de equipo lleva su propio contador). */
+  guardarEnCampana?: boolean;
+  /** true: solo manda correo a quien no recibió el aviso en su dispositivo. */
+  correoSoloSinPush?: boolean;
 }
 
 function escaparHtml(value: string) {
@@ -26,16 +36,27 @@ export async function notificarPerfilesCRM(input: NotificacionCRMInput) {
     if (perfilIds.length === 0) return;
 
     const admin = createServiceClient();
-    const { error } = await admin.from("notificaciones").insert(
-      perfilIds.map((destinatarioId) => ({
-        destinatario_id: destinatarioId,
-        tipo: input.tipo,
-        titulo: input.titulo,
-        mensaje: input.mensaje || null,
-        cliente_id: input.clienteId || null,
-      }))
-    );
-    if (error) console.error("[notificaciones] No se pudieron guardar avisos in-app:", error.message);
+    if (input.guardarEnCampana !== false) {
+      const { error } = await admin.from("notificaciones").insert(
+        perfilIds.map((destinatarioId) => ({
+          destinatario_id: destinatarioId,
+          tipo: input.tipo,
+          titulo: input.titulo,
+          mensaje: input.mensaje || null,
+          cliente_id: input.clienteId || null,
+        }))
+      );
+      if (error) console.error("[notificaciones] No se pudieron guardar avisos in-app:", error.message);
+    }
+
+    const conPush = await enviarPush(perfilIds, {
+      titulo: input.titulo,
+      cuerpo: input.mensaje,
+      url: input.url || rutaDeAviso(input.tipo, input.clienteId),
+      etiqueta: input.etiqueta || `${input.tipo}-${Date.now()}`,
+    });
+    const paraCorreo = input.correoSoloSinPush ? perfilIds.filter((id) => !conPush.has(id)) : perfilIds;
+    if (paraCorreo.length === 0 || !process.env.RESEND_API_KEY) return;
 
     const mensajeHtml = input.mensaje ? `<p>${escaparHtml(input.mensaje)}</p>` : "";
     const detalleHtml = input.detalle
@@ -52,16 +73,16 @@ export async function notificarPerfilesCRM(input: NotificacionCRMInput) {
     `;
     const asunto = input.titulo.replace(/[\r\n]+/g, " ").trim().slice(0, 250);
 
-    for (const perfilId of perfilIds) {
-      const { data, error: errorUsuario } = await admin.auth.admin.getUserById(perfilId);
-      if (errorUsuario) {
-        console.error("[notificaciones] No se pudo obtener el correo del perfil:", perfilId, errorUsuario.message);
-        continue;
-      }
-      if (!data.user.email) continue;
-
-      await enviarEmail({ to: [data.user.email], subject: asunto, html });
-    }
+    await Promise.all(
+      paraCorreo.map(async (perfilId) => {
+        const { data, error: errorUsuario } = await admin.auth.admin.getUserById(perfilId);
+        if (errorUsuario) {
+          console.error("[notificaciones] No se pudo obtener el correo del perfil:", perfilId, errorUsuario.message);
+          return;
+        }
+        if (data.user.email) await enviarEmail({ to: [data.user.email], subject: asunto, html });
+      })
+    );
   } catch (err) {
     console.error("[notificaciones] Falló el envío, se ignora para no interrumpir el flujo:", err);
   }

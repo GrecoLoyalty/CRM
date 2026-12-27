@@ -32,6 +32,7 @@ export interface Perfil {
   nota_solicitud?: string | null;
   dado_de_baja_at?: string | null;
   avatar_url: string | null;
+  sonido_notificaciones?: boolean;
   color_calendario?: string | null;
 }
 
