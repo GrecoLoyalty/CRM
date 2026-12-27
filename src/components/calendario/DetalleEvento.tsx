@@ -83,7 +83,7 @@ export default function DetalleEvento({
       <div className="card w-full max-w-lg p-5 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between mb-1">
           <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: creador?.color_calendario || "#3AA7A1" }} />
+            <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: creador?.color_calendario || "#C3A25A" }} />
             <h2 className="font-display font-semibold text-lg">{evento.titulo}</h2>
           </div>
           <button onClick={onCerrar} className="text-gray-500 hover:text-gray-300 text-xl leading-none">
@@ -102,20 +102,20 @@ export default function DetalleEvento({
 
         {evento.descripcion && (
           <div className="mb-4">
-            <p className="text-xs uppercase tracking-wide text-gray-500 mb-1">Acerca de este evento</p>
+            <p className="text-xs text-gray-500 mb-1">Acerca de este evento</p>
             <p className="text-sm text-gray-300 whitespace-pre-wrap">{evento.descripcion}</p>
           </div>
         )}
 
         <div className="mb-4">
-          <p className="text-xs uppercase tracking-wide text-gray-500 mb-2">Invitados ({invitados.length})</p>
+          <p className="text-xs text-gray-500 mb-2">Invitados ({invitados.length})</p>
           <div className="space-y-1.5 max-h-40 overflow-y-auto">
             {invitados.map((inv) => {
               const p = perfilesPorId.get(inv.perfil_id);
               return (
                 <div key={inv.perfil_id} className="flex items-center justify-between text-sm">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: p?.color_calendario || "#3AA7A1" }} />
+                    <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: p?.color_calendario || "#C3A25A" }} />
                     <span className="truncate">{p?.nombre_completo || "—"}</span>
                   </div>
                   <span className={`text-xs shrink-0 ml-2 ${RESPUESTA_COLOR[inv.respuesta]}`}>{RESPUESTA_LABEL[inv.respuesta]}</span>

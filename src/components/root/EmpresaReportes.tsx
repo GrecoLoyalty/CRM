@@ -114,7 +114,7 @@ export default function EmpresaReportes({
       <section className="card p-5">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="font-display font-semibold">Información de la empresa</h2>
+            <h2 className="font-display text-xl font-semibold">Información de la empresa</h2>
             <p className="mt-1 text-sm text-gray-500">Perfil y supuestos para estimaciones de gestión.</p>
           </div>
           <button
@@ -187,7 +187,7 @@ export default function EmpresaReportes({
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="font-display font-semibold">Reporte financiero</h2>
+            <h2 className="font-display text-xl font-semibold">Reporte financiero</h2>
             <p className="mt-1 text-sm text-gray-500">Movimientos de caja de los últimos 12 meses · base de efectivo</p>
           </div>
           <button type="button" onClick={exportarCsv} className="btn-secondary">Descargar CSV</button>

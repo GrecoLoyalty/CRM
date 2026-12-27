@@ -18,7 +18,7 @@ export default async function InvitacionPizarronPage({ params }: { params: { tok
   return (
     <div className="mx-auto max-w-xl">
       <div className="card p-6">
-        <p className="text-xs uppercase tracking-wide text-gray-500">Invitación a pizarrón</p>
+        <p className="text-xs text-gray-500">Invitación a pizarrón</p>
         {invitacion ? (
           <>
             <h2 className="mt-2 text-xl font-display font-semibold">{invitacion.titulo}</h2>

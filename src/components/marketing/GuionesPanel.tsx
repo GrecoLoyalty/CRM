@@ -111,7 +111,7 @@ export default function GuionesPanel({ guiones, marcas }: { guiones: Guion[]; ma
           const marca = marcas.find((m) => m.id === guion.marca_id);
           return <article key={guion.id} className="card p-4 space-y-3">
             <div className="flex items-start gap-3">
-              <span className="w-2 h-10 rounded-full shrink-0" style={{ backgroundColor: marca?.color || "#3AA7A1" }} />
+              <span className="w-2 h-10 rounded-full shrink-0" style={{ backgroundColor: marca?.color || "#C3A25A" }} />
               <div className="min-w-0 flex-1">
                 <p className="text-xs text-gray-500">{marca?.nombre || "Marca"} · {guion.plataforma} · {guion.formato}</p>
                 <h3 className="font-semibold text-gray-100 break-words">{guion.titulo}</h3>

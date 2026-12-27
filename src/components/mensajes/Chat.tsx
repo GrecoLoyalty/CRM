@@ -420,7 +420,7 @@ export default function Chat({ conversacion, compacto }: { conversacion: Convers
                   <p className="mt-0.5 text-right text-[11px] text-gray-400 tabular-nums">
                     {m.envio === "enviando" ? "Enviando…" : m.envio === "error" ? "No se envió. Toca para reintentar" : format(fecha, "HH:mm")}
                     {mio && !m.envio && !m.eliminado_at && (
-                      <span className={clsx("ml-1 font-bold", leidoPorTodos(m) && "text-accent-neon")} title={leidoPorTodos(m) ? "Leído" : "Enviado"}>
+                      <span className={clsx("ml-1 font-bold", leidoPorTodos(m) && "text-signal-info")} title={leidoPorTodos(m) ? "Leído" : "Enviado"}>
                         {leidoPorTodos(m) ? "✓✓" : "✓"}
                       </span>
                     )}

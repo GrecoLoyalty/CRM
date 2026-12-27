@@ -70,7 +70,7 @@ export default function EditarInfoCliente({
   return (
     <section className="card p-5">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="font-display font-semibold text-sm text-gray-400 uppercase tracking-wide">Editar información del cliente</h2>
+        <h2 className="font-display font-semibold text-xl">Editar información del cliente</h2>
         {!editando && (
           <button onClick={() => setEditando(true)} className="text-xs text-accent-soft hover:underline">
             Editar

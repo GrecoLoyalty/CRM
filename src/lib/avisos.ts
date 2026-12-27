@@ -14,6 +14,10 @@ export function rutaDeAviso(tipo: string, clienteId?: string | null): string {
   switch (tipo) {
     case "tarea_asignada":
       return "/dashboard/mis-tareas";
+    case "tarea_sin_responsable":
+      return clienteId ? `/dashboard/cliente/${clienteId}#tareas` : "/dashboard/ceo/tareas";
+    case "cliente_transferido":
+      return "/dashboard/analisis";
     case "tarea_respuesta":
       return "/dashboard/ceo/tareas";
     case "ticket":
@@ -31,7 +35,9 @@ export function rutaDeAviso(tipo: string, clienteId?: string | null): string {
 
 export function iconoDeAviso(tipo: string): string {
   if (tipo.startsWith("chat")) return "💬";
+  if (tipo === "tarea_sin_responsable") return "⚠️";
   if (tipo.startsWith("tarea")) return "✅";
+  if (tipo.startsWith("cliente")) return "🏢";
   if (tipo === "ticket") return "🎫";
   if (tipo === "evento_calendario") return "📅";
   return "🔔";

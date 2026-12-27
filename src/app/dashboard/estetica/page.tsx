@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import CadenaEsteticaTarea from "@/components/estetica/CadenaEsteticaTarea";
 import AsignarTareaManual from "@/components/ceo/AsignarTareaManual";
-import type { Depto } from "@/lib/types";
+import { TAREA_TERMINADA, type Depto } from "@/lib/types";
 
 const SIGUIENTE_ESTADO: Record<string, { estado: string; label: string }> = {
   camarografo: { estado: "GRABADO", label: "Marcar como Grabado" },
@@ -20,7 +20,7 @@ export default async function EsteticaPage() {
   const [{ data: perfilesActivos }, { data: deptosExtra }, { data: clientes }] = await Promise.all([
     supabase.from("perfiles").select("id, nombre_completo, subrol, depto").eq("activo", true).order("nombre_completo"),
     supabase.from("perfiles_departamentos").select("perfil_id, depto"),
-    supabase.from("clientes").select("id, nombre_empresa").neq("estado", "HISTORICO").order("nombre_empresa"),
+    supabase.from("clientes").select("id, nombre_empresa").not("estado", "in", "(PROSPECTO,HISTORICO)").order("nombre_empresa"),
   ]);
   const deptoTarea: Depto = "estetica";
   const miembrosEstetica = new Set(
@@ -54,8 +54,7 @@ export default async function EsteticaPage() {
     .from("tareas")
     .select("*, cliente:clientes(*)")
     .eq("depto", "estetica")
-    .neq("estado", "PUBLICADO")
-    .neq("estado", "COMPLETADA")
+    .not("estado", "in", TAREA_TERMINADA)
     .order("fecha_pactada_entrega", { ascending: true, nullsFirst: false });
 
   if (!esLider) {
@@ -69,8 +68,8 @@ export default async function EsteticaPage() {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-display font-semibold">Estética Visual</h1>
-        <p className="text-gray-500 text-sm mt-1">
+        <h1 className="text-4xl font-semibold">Estética Visual</h1>
+        <p className="text-gray-400 mt-1 max-w-3xl">
           Cadena de producción: Camarógrafo → Editor → Community Manager.
         </p>
       </div>
@@ -92,7 +91,7 @@ export default async function EsteticaPage() {
       )}
 
       {(!tareas || tareas.length === 0) && (
-        <div className="card p-8 text-center text-gray-500">No tienes tareas activas por el momento.</div>
+        <div className="card p-8 text-center text-gray-500">Nada pendiente por ahora. Las tareas nuevas llegan aquí cuando Análisis manda un cliente a producción.</div>
       )}
 
       <div className="space-y-3">

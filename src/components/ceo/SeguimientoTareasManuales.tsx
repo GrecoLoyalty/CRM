@@ -59,7 +59,7 @@ export default function SeguimientoTareasManuales({ tareas }: { tareas: any[] })
                 )}
 
                 <div>
-                  <p className="text-xs uppercase tracking-wide text-gray-500 mb-1.5">Historial de respuesta</p>
+                  <p className="text-xs text-gray-500 mb-1.5">Historial de respuesta</p>
                   {cargando === t.id && <p className="text-xs text-gray-600">Cargando…</p>}
                   {historialPorTarea[t.id]?.length === 0 && <p className="text-xs text-gray-600">Todavía no ha respondido nada.</p>}
                   <div className="space-y-1.5">

@@ -140,7 +140,7 @@ export default async function PortalClientePage({ params }: { params: { token: s
         <div className="card p-6 sm:p-8 mb-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="text-xs uppercase tracking-wide text-gray-500">Seguimiento de proyecto</p>
+              <p className="text-xs text-gray-500">Seguimiento de proyecto</p>
               <h1 className="text-2xl font-display font-semibold mt-1">{cliente.nombre_empresa}</h1>
               <span className={`inline-block mt-3 text-xs px-3 py-1 rounded-full ${ESTADO_COLOR[cliente.estado as keyof typeof ESTADO_COLOR]}`}>
                 {ETAPA_LABEL[cliente.estado] || cliente.estado}
@@ -212,7 +212,7 @@ export default async function PortalClientePage({ params }: { params: { token: s
           <section className="card p-5 sm:p-6 mt-8" aria-labelledby="materiales-portal-heading">
             <div className="flex items-end justify-between gap-3 mb-5">
               <div>
-                <p className="text-xs uppercase tracking-wide text-gray-500">Archivos compartidos</p>
+                <p className="text-xs text-gray-500">Archivos compartidos</p>
                 <h2 id="materiales-portal-heading" className="font-display font-semibold text-lg mt-1">
                   Documentos de tu proyecto
                 </h2>
@@ -231,7 +231,7 @@ export default async function PortalClientePage({ params }: { params: { token: s
                     <div className="h-28 bg-gradient-to-br from-accent/10 via-base-800 to-base-900 flex items-center justify-center border-b border-base-700">
                       <div className="w-14 h-16 rounded-lg border border-base-500 bg-base-800 shadow-lg flex flex-col items-center justify-center gap-1">
                         <span className="text-2xl">{m.link_url && !m.storage_path ? "↗" : "▤"}</span>
-                        <span className="text-[9px] font-semibold tracking-wide text-accent-soft">
+                        <span className="text-[11px] font-semibold tracking-wide text-accent-soft">
                           {m.link_url && !m.storage_path ? "LINK" : m.nombre_archivo.split(".").pop()?.slice(0, 5).toUpperCase() || "ARCHIVO"}
                         </span>
                       </div>

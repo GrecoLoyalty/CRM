@@ -35,7 +35,7 @@ export default function ActivarAvisos() {
   }
 
   return (
-    <div className="shrink-0 flex flex-wrap items-center gap-x-4 gap-y-2 px-4 md:px-6 py-2.5 bg-signal-ok/12 border-b border-signal-ok/35 text-sm">
+    <div className="shrink-0 mx-3 mt-3 rounded-2xl flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 cristal !border-signal-ok/40 text-sm">
       <p className="flex-1 min-w-56 text-gray-100">
         {estado === "pedir" && "🔔 Activa los avisos para enterarte de mensajes y tareas aunque estés en otra ventana."}
         {estado === "instalar_ios" &&

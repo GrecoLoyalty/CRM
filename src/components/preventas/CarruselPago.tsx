@@ -66,7 +66,7 @@ export default function CarruselPago({
             aria-roledescription="diapositiva"
             aria-label={`Cuenta ${i + 1} de ${cuentas.length}`}
           >
-            <p className="text-xs uppercase tracking-wide text-accent-soft mb-1">{c.etiqueta || c.banco}</p>
+            <p className="text-xs text-accent-soft mb-1">{c.etiqueta || c.banco}</p>
             <Copiable etiqueta="Banco" valor={c.banco} mono={false} />
             <Copiable etiqueta="Nombre completo del titular" valor={c.titular} mono={false} />
             {c.clabe && <Copiable etiqueta="CLABE interbancaria" valor={c.clabe} />}

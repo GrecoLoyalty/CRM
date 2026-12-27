@@ -21,7 +21,7 @@ export default function PanelMetas({ metaActual }: { metaActual: any }) {
     <section className="card p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-display font-semibold mb-1">Metas mensuales</h2>
+          <h2 className="font-display text-xl font-semibold mb-1">Metas mensuales</h2>
           <p className="text-sm text-gray-500">Se propagan como barra de progreso global visible para todo el equipo.</p>
         </div>
         <button

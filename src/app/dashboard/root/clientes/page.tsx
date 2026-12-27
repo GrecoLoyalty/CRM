@@ -9,6 +9,7 @@ export default async function RootClientesPage() {
     supabase
       .from("clientes")
       .select("id, nombre_empresa, nombre_contacto, estado, vendedor_id, analista_id, ruta_visual, ruta_software, updated_at")
+      .neq("estado", "PROSPECTO")
       .order("updated_at", { ascending: false }),
     supabase.from("perfiles").select("id, nombre_completo, role, depto, activo").eq("activo", true).order("nombre_completo"),
     supabase
@@ -74,8 +75,8 @@ export default async function RootClientesPage() {
   return (
     <div className="max-w-6xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-display font-semibold">Clientes — Vista y edición total</h1>
-        <p className="text-gray-500 text-sm mt-1">
+        <h1 className="text-4xl font-semibold">Equipo por cliente</h1>
+        <p className="text-gray-400 mt-1 max-w-3xl">
           Root: mueve a cualquier cliente entre etapas y define el equipo completo (varias personas por
           departamento) que lo atiende. Ese equipo es el que el cliente ve en su portal.
         </p>

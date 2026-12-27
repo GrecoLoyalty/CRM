@@ -1,62 +1,34 @@
-// Única fuente de verdad para los datos que alimentan el widget "Vista de
-// Águila" (src/components/ceo/VistaAguila.tsx). Antes existían DOS
-// implementaciones distintas de este cálculo — una en /dashboard/ceo
-// (para Root/CEO) y otra en /dashboard/vista-aguila (ya eliminada, hoy solo
-// redirige a /dashboard/ceo) — y no coincidían entre sí:
-//   - La de Root/CEO contaba TAREAS de estética/desarrollo (una tarea por
-//     persona en la cadena de producción), así que un cliente con 3 tareas
-//     abiertas aparecía 3 veces en la lista y se sumaba 3 veces al conteo.
-//   - La de los demás roles contaba CLIENTES (deduplicado).
-// Resultado: números y listados distintos para el mismo dato según quién
-// mirara la pantalla. Este helper deja un solo cálculo, basado siempre en
-// clientes únicos, para que Root/CEO y todo el equipo vean exactamente lo
-// mismo (con la única diferencia de qué filas les deja ver la RLS).
-export interface ClienteParaVistaAguila {
-  id: string;
-  nombre_empresa: string;
-  necesidad_detectada: string | null;
-  estado: string;
-  briefing_texto: string | null;
-  ruta_visual: boolean;
-  ruta_software: boolean;
-  fecha_entrega_estimada: string | null;
-}
+import type { ResumenCliente } from "@/lib/types";
+import { hoyMx } from "@/lib/fecha";
 
-export function calcularVistaAguila(lista: ClienteParaVistaAguila[]) {
-  const hoy = new Date();
-
-  const enProduccionOSupervision = (c: ClienteParaVistaAguila) => c.estado === "EN_PRODUCCION" || c.estado === "EN_SUPERVISION";
-  const vencido = (c: ClienteParaVistaAguila) =>
-    !!c.fecha_entrega_estimada && new Date(c.fecha_entrega_estimada) < hoy && c.estado !== "ENTREGADO";
-
-  const conteoPorDepto = {
-    ventas: lista.filter((c) => c.estado === "PROSPECTO").length,
-    analisis: lista.filter((c) => c.estado === "TRANSFERIDO" || c.estado === "EN_ANALISIS").length,
-    estetica: lista.filter((c) => c.ruta_visual && enProduccionOSupervision(c)).length,
-    desarrollo: lista.filter((c) => c.ruta_software && enProduccionOSupervision(c)).length,
+// Único cálculo de la Vista de Águila, siempre sobre clientes únicos, para
+// que Dirección y todo el equipo vean los mismos números. Los datos vienen de
+// fn_resumen_clientes: el avance de todos, sin teléfonos, notas ni brief.
+export function calcularVistaAguila(lista: ResumenCliente[], prospectosActivos: number) {
+  const hoy = hoyMx();
+  const enCurso = (c: ResumenCliente) => c.estado === "EN_PRODUCCION" || c.estado === "EN_SUPERVISION";
+  const vencido = (c: ResumenCliente) => !!c.fecha_entrega_estimada && c.fecha_entrega_estimada < hoy;
+  const porDepto: Record<string, ResumenCliente[]> = {
+    analisis: lista.filter((c) => c.estado === "TRANSFERIDO" || c.estado === "EN_ANALISIS"),
+    estetica: lista.filter((c) => c.ruta_visual && enCurso(c)),
+    desarrollo: lista.filter((c) => c.ruta_software && enCurso(c)),
   };
+  const subtitulo = (depto: string, c: ResumenCliente) =>
+    depto === "analisis"
+      ? c.tiene_briefing
+        ? "Brief en progreso"
+        : "Esperando brief"
+      : vencido(c)
+        ? "Entrega vencida"
+        : c.estado === "EN_SUPERVISION"
+          ? "En revisión final"
+          : "En producción";
 
-  const cuellosBotella = {
-    ventas: 0,
-    analisis: 0,
-    estetica: lista.filter((c) => c.ruta_visual && enProduccionOSupervision(c) && vencido(c)).length,
-    desarrollo: lista.filter((c) => c.ruta_software && enProduccionOSupervision(c) && vencido(c)).length,
+  return {
+    conteoPorDepto: { ventas: prospectosActivos, ...Object.fromEntries(Object.entries(porDepto).map(([d, l]) => [d, l.length])) } as Record<string, number>,
+    cuellosBotella: { ventas: 0, ...Object.fromEntries(Object.entries(porDepto).map(([d, l]) => [d, l.filter(vencido).length])) } as Record<string, number>,
+    clientesPorDepto: Object.fromEntries(
+      Object.entries(porDepto).map(([d, l]) => [d, l.map((c) => ({ id: c.id, nombre: c.nombre_empresa, subtitulo: subtitulo(d, c), puedeAbrir: c.puede_abrir }))])
+    ) as Record<string, { id: string; nombre: string; subtitulo: string; puedeAbrir: boolean }[]>,
   };
-
-  const clientesPorDepto = {
-    ventas: lista
-      .filter((c) => c.estado === "PROSPECTO")
-      .map((c) => ({ id: c.id, nombre: c.nombre_empresa, subtitulo: c.necesidad_detectada?.slice(0, 60) || "Prospecto nuevo" })),
-    analisis: lista
-      .filter((c) => c.estado === "TRANSFERIDO" || c.estado === "EN_ANALISIS")
-      .map((c) => ({ id: c.id, nombre: c.nombre_empresa, subtitulo: c.briefing_texto ? "Briefing en progreso" : "Esperando briefing" })),
-    estetica: lista
-      .filter((c) => c.ruta_visual && enProduccionOSupervision(c))
-      .map((c) => ({ id: c.id, nombre: c.nombre_empresa, subtitulo: vencido(c) ? "⚠ Entrega vencida" : c.estado })),
-    desarrollo: lista
-      .filter((c) => c.ruta_software && enProduccionOSupervision(c))
-      .map((c) => ({ id: c.id, nombre: c.nombre_empresa, subtitulo: vencido(c) ? "⚠ Entrega vencida" : c.estado })),
-  };
-
-  return { conteoPorDepto, cuellosBotella, clientesPorDepto };
 }

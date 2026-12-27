@@ -56,7 +56,7 @@ export default function GestionRoles({
       )}
 
       <section className="card p-5">
-        <h2 className="font-display font-semibold mb-1">Roles y permisos (RBAC)</h2>
+        <h2 className="font-display text-xl font-semibold mb-1">Roles y permisos (RBAC)</h2>
         <p className="text-sm text-gray-500 mb-4">
           Los roles viven en la base de datos — cámbialos aquí sin tocar código. Una persona puede tener un depto
           principal y además pertenecer a otros deptos (columna &quot;Deptos adicionales&quot;) si atiende a más de uno.

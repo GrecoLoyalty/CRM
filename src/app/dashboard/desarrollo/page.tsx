@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import CadenaEsteticaTarea from "@/components/estetica/CadenaEsteticaTarea";
 import SuiteAppCard from "@/components/desarrollo/SuiteAppCard";
 import AsignarTareaManual from "@/components/ceo/AsignarTareaManual";
-import type { Depto } from "@/lib/types";
+import { TAREA_TERMINADA, type Depto } from "@/lib/types";
 
 export default async function DesarrolloPage() {
   const supabase = createClient();
@@ -14,7 +14,7 @@ export default async function DesarrolloPage() {
   const [{ data: perfilesActivos }, { data: deptosExtra }, { data: clientes }] = await Promise.all([
     supabase.from("perfiles").select("id, nombre_completo, subrol, depto").eq("activo", true).order("nombre_completo"),
     supabase.from("perfiles_departamentos").select("perfil_id, depto"),
-    supabase.from("clientes").select("id, nombre_empresa").neq("estado", "HISTORICO").order("nombre_empresa"),
+    supabase.from("clientes").select("id, nombre_empresa").not("estado", "in", "(PROSPECTO,HISTORICO)").order("nombre_empresa"),
   ]);
   const deptoTarea: Depto = "desarrollo";
   const miembrosDesarrollo = new Set(
@@ -45,7 +45,7 @@ export default async function DesarrolloPage() {
     .from("tareas")
     .select("*, cliente:clientes(*)")
     .eq("depto", "desarrollo")
-    .neq("estado", "COMPLETADA")
+    .not("estado", "in", TAREA_TERMINADA)
     .order("fecha_pactada_entrega", { ascending: true, nullsFirst: false });
 
   if (!esLider) {
@@ -67,8 +67,8 @@ export default async function DesarrolloPage() {
   return (
     <div className="max-w-5xl mx-auto space-y-10">
       <div>
-        <h1 className="text-2xl font-display font-semibold">Desarrollo de Software</h1>
-        <p className="text-gray-500 text-sm mt-1">Soluciones técnicas construidas o adaptadas de la Suite GRESANOVA.</p>
+        <h1 className="text-4xl font-semibold">Desarrollo de Software</h1>
+        <p className="text-gray-400 mt-1 max-w-3xl">Soluciones técnicas construidas o adaptadas de la Suite GRESANOVA.</p>
       </div>
 
       {esLider && (
@@ -88,7 +88,7 @@ export default async function DesarrolloPage() {
       )}
 
       <section className="space-y-3">
-        <h2 className="font-display font-semibold text-sm text-gray-400 uppercase tracking-wide">Tus tareas</h2>
+        <h2 className="font-display font-semibold text-xl">Tus tareas</h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="border-l-2 border-accent pl-3 py-1">
             <p className="text-2xl font-display font-semibold tabular-nums">{tareasActivas.length}</p>
@@ -104,7 +104,7 @@ export default async function DesarrolloPage() {
           </div>
         </div>
         {(!tareas || tareas.length === 0) && (
-          <div className="card p-8 text-center text-gray-500">No tienes tareas activas por el momento.</div>
+          <div className="card p-8 text-center text-gray-500">Nada pendiente por ahora. Las tareas nuevas llegan aquí cuando Análisis manda un cliente a producción.</div>
         )}
         {tareas?.map((t) => (
           <CadenaEsteticaTarea
@@ -119,7 +119,7 @@ export default async function DesarrolloPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-display font-semibold text-sm text-gray-400 uppercase tracking-wide">Librería de la Suite GRESANOVA</h2>
+        <h2 className="font-display font-semibold text-xl">Librería de la Suite GRESANOVA</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {apps?.map((app) => (
             <SuiteAppCard key={app.id} app={app} />

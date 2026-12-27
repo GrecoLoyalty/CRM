@@ -34,7 +34,7 @@ export default function PublicarBanner() {
 
   return (
     <div className="card p-5">
-      <h2 className="font-display font-semibold mb-3">Publicar banner de urgencia</h2>
+      <h2 className="font-display text-xl font-semibold mb-3">Publicar banner de urgencia</h2>
       <div className="flex flex-col gap-3 md:flex-row md:items-end">
         <div className="flex-1">
           <label className="label-field">Mensaje</label>

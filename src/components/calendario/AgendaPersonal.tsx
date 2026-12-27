@@ -173,7 +173,7 @@ export default function AgendaPersonal({ perfiles, userId }: { perfiles: PerfilA
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-wide text-gray-500">{nombreAgenda}</p>
+          <p className="text-xs text-gray-500">{nombreAgenda}</p>
           <p className="text-sm text-gray-400">
             {agendaId === userId
               ? "Marca cuándo estás ocupado o disponible para el equipo."
@@ -282,13 +282,13 @@ export default function AgendaPersonal({ perfiles, userId }: { perfiles: PerfilA
             const bloquesDia = bloquesDelDia(dia);
             return <div key={dia.toISOString()} className={`min-h-[108px] rounded-lg border p-1.5 ${isSameMonth(dia, mes) ? "border-base-600 bg-base-900" : "border-base-700/40"}`}>
               <p className={`text-xs mb-1 ${isSameDay(dia, new Date()) ? "inline-flex items-center justify-center w-5 h-5 rounded-full bg-accent text-base-900 font-bold" : "text-gray-400"}`}>{format(dia, "d")}</p>
-              <div className="space-y-1">{bloquesDia.map((bloque) => <button key={bloque.id} onClick={() => setBloqueSeleccionado(bloque)} className={`group relative block w-full rounded px-1.5 py-1 text-left text-[10px] sm:text-xs ${bloque.estado === "disponible" ? "bg-green-500/15 text-green-300" : "bg-signal-urgent/15 text-signal-urgent"}`} title={`${bloque.titulo} · ${format(new Date(bloque.fecha_inicio), "HH:mm")} - ${format(new Date(bloque.fecha_fin), "HH:mm")} · ${bloque.ubicacion || ""} · ${bloque.notas || ""} · ${bloque.alguien_ira_conmigo || ""} · ${bloque.recordatorio || ""}`}>
+              <div className="space-y-1">{bloquesDia.map((bloque) => <button key={bloque.id} onClick={() => setBloqueSeleccionado(bloque)} className={`group relative block w-full rounded px-1.5 py-1 text-left text-[11px] sm:text-xs ${bloque.estado === "disponible" ? "bg-green-500/15 text-green-300" : "bg-signal-urgent/15 text-signal-urgent"}`} title={`${bloque.titulo} · ${format(new Date(bloque.fecha_inicio), "HH:mm")} - ${format(new Date(bloque.fecha_fin), "HH:mm")} · ${bloque.ubicacion || ""} · ${bloque.notas || ""} · ${bloque.alguien_ira_conmigo || ""} · ${bloque.recordatorio || ""}`}>
                 <p className="truncate font-medium">{bloque.titulo}</p><p>{format(new Date(bloque.fecha_inicio), "HH:mm")} - {format(new Date(bloque.fecha_fin), "HH:mm")}</p>
-                {bloque.ubicacion && <p className="truncate text-[9px] text-gray-300">📍 {bloque.ubicacion}</p>}
-                {bloque.alguien_ira_conmigo && <p className="truncate text-[9px] text-gray-300">👤 {bloque.alguien_ira_conmigo}</p>}
-                {bloque.recordatorio && <p className="truncate text-[9px] text-gray-300">🔔 {bloque.recordatorio}</p>}
-                {bloque.notas && <p className="truncate text-[9px] text-gray-300">✎ {bloque.notas}</p>}
-                <span className="absolute right-1 top-1 hidden group-hover:block text-[10px]">⋮</span>
+                {bloque.ubicacion && <p className="truncate text-[11px] text-gray-300">📍 {bloque.ubicacion}</p>}
+                {bloque.alguien_ira_conmigo && <p className="truncate text-[11px] text-gray-300">👤 {bloque.alguien_ira_conmigo}</p>}
+                {bloque.recordatorio && <p className="truncate text-[11px] text-gray-300">🔔 {bloque.recordatorio}</p>}
+                {bloque.notas && <p className="truncate text-[11px] text-gray-300">✎ {bloque.notas}</p>}
+                <span className="absolute right-1 top-1 hidden group-hover:block text-[11px]">⋮</span>
               </button>)}</div>
             </div>;
           })}

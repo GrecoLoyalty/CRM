@@ -58,7 +58,7 @@ export default function ParaPublicarPanel({ publicaciones, marcas }: { publicaci
 
   return <div className="max-w-4xl mx-auto space-y-5">
     <header>
-      <p className="text-xs uppercase tracking-[0.14em] text-accent-soft">Contenido asignado</p>
+      <p className="text-xs text-accent-soft">Contenido asignado</p>
       <h2 className="text-2xl font-display font-semibold mt-1">Para publicar</h2>
       <p className="text-sm text-gray-500 mt-1">Accede al material, copia el texto y marca cada publicación al terminar.</p>
     </header>
@@ -75,13 +75,13 @@ function SeccionPublicar({ titulo, publicaciones, marcas, publicar, completando,
   completando: string; copiar: (text: string, label: string) => void;
 }) {
   return <section className="space-y-3">
-    <h3 className="text-sm font-semibold uppercase tracking-wide text-gray-400">{titulo}<span className="ml-2 text-gray-600">{publicaciones.length}</span></h3>
+    <h3 className="text-sm font-semibold text-gray-400">{titulo}<span className="ml-2 text-gray-600">{publicaciones.length}</span></h3>
     {publicaciones.length === 0 ? <div className="card p-4 text-sm text-gray-600">Sin pendientes.</div> : publicaciones.map((item) => {
       const marca = marcas.find((m) => m.id === item.marca_id);
       const captionCompleto = [item.caption, item.hashtags.map((h) => `#${h}`).join(" ")].filter(Boolean).join("\n\n");
       return <article key={item.id} className="card p-4 sm:p-5 space-y-4">
         <div className="flex items-start gap-3">
-          <span className="w-1.5 self-stretch rounded-full shrink-0" style={{ backgroundColor: marca?.color || "#3AA7A1" }} />
+          <span className="w-1.5 self-stretch rounded-full shrink-0" style={{ backgroundColor: marca?.color || "#C3A25A" }} />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h4 className="font-semibold text-gray-100">{marca?.nombre || "Marca"}</h4>

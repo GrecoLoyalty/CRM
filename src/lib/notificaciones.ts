@@ -87,3 +87,30 @@ export async function notificarPerfilesCRM(input: NotificacionCRMInput) {
     console.error("[notificaciones] Falló el envío, se ignora para no interrumpir el flujo:", err);
   }
 }
+
+// Los avisos que crea la propia base de datos (tarea siguiente de la cadena,
+// cambio de etapa, venta cerrada) también deben llegar al dispositivo. Se
+// llama justo después de la acción que los provocó.
+export async function enviarAvisosDelFlujo(clienteId: string | null | undefined, desde: Date) {
+  if (!clienteId) return;
+  try {
+    const { data } = await createServiceClient()
+      .from("notificaciones")
+      .select("id, destinatario_id, tipo, titulo, mensaje, cliente_id")
+      .eq("cliente_id", clienteId)
+      .gte("created_at", new Date(desde.getTime() - 5_000).toISOString())
+      .limit(50);
+    await Promise.all(
+      (data || []).map((n) =>
+        enviarPush([n.destinatario_id], {
+          titulo: n.titulo,
+          cuerpo: n.mensaje,
+          url: rutaDeAviso(n.tipo, n.cliente_id),
+          etiqueta: `aviso-${n.id}`,
+        })
+      )
+    );
+  } catch (err) {
+    console.error("[notificaciones] No se enviaron los avisos del flujo:", err);
+  }
+}

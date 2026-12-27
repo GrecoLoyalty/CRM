@@ -38,7 +38,7 @@ export default function TablaAuditoria({ registros, perfiles }: { registros: any
     <section className="card p-5">
       <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
         <div>
-          <h2 className="font-display font-semibold">Audit Trail</h2>
+          <h2 className="font-display text-xl font-semibold">Audit Trail</h2>
           <p className="text-sm text-gray-500">Registro inmutable. Solo INSERT — nunca se puede borrar.</p>
         </div>
         <div className="flex gap-2">

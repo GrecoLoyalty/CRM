@@ -161,7 +161,7 @@ export default function MaterialesCliente({
 
   return (
     <section className="card p-5">
-      <h2 className="font-display font-semibold text-sm text-gray-400 uppercase tracking-wide mb-1">
+      <h2 className="font-display font-semibold text-xl mb-1">
         Materiales — documentos y fotos
       </h2>
       <p className="text-xs text-gray-600 mb-3">
@@ -230,11 +230,11 @@ export default function MaterialesCliente({
                     <p className="text-xs text-gray-300 truncate" title={m.nombre_archivo}>
                       {m.nombre_archivo}
                     </p>
-                    <p className="text-[10px] text-gray-600">
+                    <p className="text-[11px] text-gray-600">
                       {esLink ? "Link externo" : formatearTamano(m.tamano_bytes)} · {format(new Date(m.created_at), "d MMM", { locale: es })}
                     </p>
-                    <p className="text-[10px] text-gray-600 truncate">{m.subidor?.nombre_completo || "—"}</p>
-                    {!m.visible_portal && <p className="text-[10px] text-signal-warn mt-0.5">🚫 Oculto para el cliente</p>}
+                    <p className="text-[11px] text-gray-600 truncate">{m.subidor?.nombre_completo || "—"}</p>
+                    {!m.visible_portal && <p className="text-[11px] text-signal-warn mt-0.5">🚫 Oculto para el cliente</p>}
                   </div>
                 </a>
                 {puedeBorrar && (

@@ -95,7 +95,7 @@ export default function GestionPortalCliente({ clientes }: { clientes: any[] }) 
 
   return (
     <section className="card p-5">
-      <h2 className="font-display font-semibold mb-1">Portal del cliente</h2>
+      <h2 className="font-display text-xl font-semibold mb-1">Portal del cliente</h2>
       <p className="text-sm text-gray-500 mb-4">
         Fija una fecha aproximada y un comentario público para la etapa actual del cliente. Se muestra en su link de estatus.
       </p>

@@ -69,7 +69,7 @@ export default function AgendaPortal({ eventos }: { eventos: EventoPortal[] }) {
   return (
     <section className="mt-10" aria-labelledby="eventos-portal-heading">
       <div className="mb-4">
-        <p className="text-xs uppercase tracking-wide text-gray-500">Agenda del proyecto</p>
+        <p className="text-xs text-gray-500">Agenda del proyecto</p>
         <h2 id="eventos-portal-heading" className="text-lg font-display font-semibold mt-1">
           Próximas reuniones
         </h2>
@@ -100,7 +100,7 @@ export default function AgendaPortal({ eventos }: { eventos: EventoPortal[] }) {
 
         <div className="grid grid-cols-7 gap-1 mb-1">
           {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((dia) => (
-            <div key={dia} className="py-2 text-center text-[10px] sm:text-xs font-medium text-gray-500">
+            <div key={dia} className="py-2 text-center text-[11px] sm:text-xs font-medium text-gray-500">
               {dia}
             </div>
           ))}
@@ -139,9 +139,9 @@ export default function AgendaPortal({ eventos }: { eventos: EventoPortal[] }) {
                   <>
                     <span className="mt-1 flex items-center gap-1">
                       <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-                      <span className="text-[9px] text-accent-soft">{reuniones.length}</span>
+                      <span className="text-[11px] text-accent-soft">{reuniones.length}</span>
                     </span>
-                    <span className="hidden sm:block mt-1 text-[10px] text-gray-400 truncate">
+                    <span className="hidden sm:block mt-1 text-[11px] text-gray-400 truncate">
                       {reuniones[0].titulo}
                     </span>
                   </>

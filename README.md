@@ -174,4 +174,26 @@ Esto reemplaza tener que crear usuarios manualmente desde Supabase — solo lo n
 2. Ejecuta `npx web-push generate-vapid-keys` una sola vez y agrega a `.env.local` y a Vercel: `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y `VAPID_SUBJECT` (`mailto:` y un correo tuyo). Vuelve a publicar.
 3. Cada persona entra y pulsa **Activar avisos**. En iPhone primero hay que agregar el CRM a la pantalla de inicio y abrirlo desde ahí.
 
-Las tareas que crea automáticamente la base de datos (cadena de Estética, envío a producción) avisan solo con el CRM abierto; las asignadas a mano, los tickets, el calendario y los mensajes también llegan con el CRM cerrado.
+---
+
+## 9. Identidad, prospección y flujo de trabajo
+
+**Identidad.** Colores y tipografías del manual de marca (azul noche, pizarra, oro, crema; Cormorant Garamond, Inter y JetBrains Mono). Se definen una sola vez en `tailwind.config.ts`. El efecto de cristal (`.cristal`) es solo para navegación y avisos.
+
+**Navegación.** Menú de cristal que se reduce a íconos, barra inferior en el celular y buscador con `Ctrl/⌘ + K`. El menú de cada rol está en `src/lib/navegacion.ts`.
+
+**Prospección** (`/dashboard/ventas`). Los prospectos y los clientes viven en la misma tabla `clientes`: mientras `estado = 'PROSPECTO'` se trabajan en Prospección con su semáforo (`seguimiento`); al cerrar la venta pasan a Clientes con todo su historial.
+
+| Quién | Prospectos | Clientes | Dinero y bóveda |
+|---|---|---|---|
+| Root y CEO | Todos | Todos | Sí |
+| Ventas | Los suyos y los que nadie ha tomado | Ficha de los suyos | No |
+| Análisis | Todos, solo lectura | Todos | No |
+| Marketing | No | Todos | No |
+| Producción | No | Ficha de los que atiende | No |
+
+Todo el equipo ve el **avance** de todos los clientes (nombre, etapa, entrega y responsables). Una cuenta sin aprobar no ve nada.
+
+**Flujo.** Venta cerrada → Análisis hace el brief → Producción → Supervisión, cuando terminan *todas* las tareas visuales y de software → Entregado. En cada cambio se avisa al equipo del cliente, y si una tarea se queda sin responsable se avisa a Dirección.
+
+**Para activarlo:** corre `supabase/migrations/0050_flujo_visibilidad_prospeccion.sql` en el SQL Editor, después de la 0049 y antes de publicar.

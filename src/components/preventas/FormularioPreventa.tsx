@@ -51,7 +51,7 @@ export default function FormularioPreventa() {
     <section className="card p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display font-semibold">Nueva preventa</h2>
+          <h2 className="font-display text-xl font-semibold">Nueva preventa</h2>
           <p className="mt-1 text-sm text-gray-500">Registra al cliente y envíale su ticket de seguimiento.</p>
         </div>
         <button

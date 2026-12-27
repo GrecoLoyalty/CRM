@@ -1,199 +1,162 @@
 "use client";
 
+import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import Icon from "@/components/ui/Icon";
-import { NAV_POR_ROL, resolverActivo } from "@/lib/navegacion";
+import { NAV_POR_ROL, itemsDeRol, resolverActivo } from "@/lib/navegacion";
 import { useMensajes } from "@/components/mensajes/MensajesProvider";
 import { olvidarDispositivo } from "@/lib/push-cliente";
+import Avatar from "@/components/mensajes/Avatar";
 import type { Perfil } from "@/lib/types";
 import clsx from "clsx";
 
+const ROL: Record<string, string> = {
+  root: "Administrador",
+  ceo: "Dirección",
+  vendedor: "Ventas",
+  analista: "Análisis",
+  marketing: "Marketing",
+  produccion: "Producción",
+};
+
 export default function SidebarNav({
   perfil,
+  compacta = false,
   onNavigate,
 }: {
   perfil: Perfil;
+  /** Solo íconos: deja más espacio al trabajo sin perder la navegación. */
+  compacta?: boolean;
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
   const router = useRouter();
   const grupos = NAV_POR_ROL[perfil.role] || [];
-  const activo = resolverActivo(pathname, grupos);
+  const activo = resolverActivo(pathname, itemsDeRol(perfil.role));
   const { totalNoLeidos } = useMensajes();
+  const lista = useRef<HTMLDivElement>(null);
+  const [marca, setMarca] = useState<{ top: number; height: number } | null>(null);
+
+  // Una sola pastilla que se desliza hasta la sección activa.
+  useLayoutEffect(() => {
+    const el = lista.current?.querySelector<HTMLElement>("[aria-current=page]");
+    setMarca(el ? { top: el.offsetTop, height: el.offsetHeight } : null);
+  }, [activo, compacta, perfil.role]);
 
   async function logout() {
     // Que este dispositivo deje de recibir avisos de quien ya salió.
     await olvidarDispositivo();
-    const supabase = createClient();
-    await supabase.auth.signOut();
+    await createClient().auth.signOut();
     router.push("/login");
     router.refresh();
   }
 
-  const iniciales = (perfil.nombre_completo || "")
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0])
-    .join("")
-    .toUpperCase();
-
   return (
-    <aside className="w-64 md:w-60 h-full shrink-0 bg-base-850 border-r border-base-600 flex flex-col">
-      {/* ---------- Marca ---------- */}
-      <div className="relative p-4 border-b border-base-600 flex items-center justify-between filo-neon">
-        <Link
-          href="/dashboard"
-          onClick={onNavigate}
-          className="flex items-center gap-2.5 min-w-0 group"
-        >
-          <div
-            className="w-8 h-8 rounded-lg bg-accent shadow-glow-accent flex items-center justify-center
-                       font-display font-bold text-base-950 text-sm shrink-0"
-          >
-            G
-          </div>
-          <div className="min-w-0">
-            <p className="font-display font-semibold tracking-tight text-gray-50 text-sm leading-tight">
-              GRESANOVA
-            </p>
-            <p className="text-[10px] uppercase tracking-[0.14em] text-gray-600 leading-tight">
-              Operating System
-            </p>
-          </div>
-        </Link>
-        <button
-          onClick={onNavigate}
-          className="md:hidden btn-ghost p-1.5"
-          aria-label="Cerrar menú"
-        >
-          <Icon name="cerrar" className="w-5 h-5" />
-        </button>
-      </div>
+    <aside className="cristal h-full flex flex-col rounded-3xl overflow-hidden">
+      <Link
+        href="/dashboard"
+        onClick={onNavigate}
+        className={clsx("flex items-center gap-3 px-4 h-16 shrink-0", compacta && "justify-center px-0")}
+        aria-label="Ir al inicio"
+      >
+        <span className="w-9 h-9 rounded-xl bg-accent flex items-center justify-center font-display font-bold text-xl text-base-950 shrink-0">
+          G
+        </span>
+        {!compacta && (
+          <span className="min-w-0 leading-none">
+            <span className="block font-display font-semibold text-lg text-gray-50">GRESANOVA</span>
+            <span className="block text-[11px] text-gray-400 mt-1">Arquitectos de negocios</span>
+          </span>
+        )}
+      </Link>
 
-      {/* ---------- Navegación ---------- */}
-      <nav className="max-h-[calc(100vh-16rem)] shrink-0 px-2.5 py-3 overflow-y-auto">
-        {grupos.map((grupo, gi) => (
-          <div key={grupo.titulo ?? `grupo-${gi}`} className={gi > 0 ? "mt-5" : ""}>
-            {grupo.titulo && (
-              <p className="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-gray-600">
-                {grupo.titulo}
-              </p>
-            )}
-            <div className="space-y-0.5">
+      <nav className="flex-1 min-h-0 overflow-y-auto px-2.5 pb-3" aria-label="Principal">
+        <div ref={lista} className="relative">
+          {marca && (
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-0 rounded-xl bg-gray-100/10 border border-gray-100/10 transition-[transform,height] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+              style={{ transform: `translateY(${marca.top}px)`, height: marca.height, top: 0 }}
+            />
+          )}
+          {grupos.map((grupo, gi) => (
+            <div key={grupo.titulo ?? gi} className={gi > 0 ? "mt-4" : ""}>
+              {grupo.titulo &&
+                (compacta ? (
+                  <span className="block h-px bg-gray-100/10 mx-3 mb-2" />
+                ) : (
+                  <p className="px-3 mb-1 text-xs text-gray-500">{grupo.titulo}</p>
+                ))}
               {grupo.items.map((item) => {
-                const esActivo = activo === item.href;
-                const submenuAbierto = item.children?.some((child) =>
-                  pathname === child.href || pathname?.startsWith(child.href + "/")
-                ) || pathname === item.href;
+                const enSeccion = activo === item.href || item.children?.some((c) => c.href === activo);
                 return (
                   <div key={item.href}>
                     <Link
                       href={item.href}
                       onClick={onNavigate}
-                      aria-current={esActivo ? "page" : undefined}
-                      aria-expanded={item.children ? submenuAbierto : undefined}
+                      title={compacta ? item.label : undefined}
+                      aria-label={compacta ? item.label : undefined}
+                      aria-current={activo === item.href ? "page" : undefined}
                       className={clsx(
-                        "relative flex items-center gap-2.5 pl-3 pr-2.5 py-2 rounded-lg text-sm",
-                        "transition-colors duration-200",
-                        esActivo
-                          ? "bg-accent/12 text-accent-soft font-medium"
-                          : "text-gray-400 hover:bg-base-750 hover:text-gray-100"
+                        "relative flex items-center gap-3 rounded-xl px-3 h-10 text-sm transition-colors",
+                        compacta && "justify-center px-0",
+                        enSeccion ? "text-gray-50 font-medium" : "text-gray-300 hover:text-gray-50 hover:bg-gray-100/5"
                       )}
                     >
-                      {esActivo && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-full
-                                     bg-accent-neon shadow-glow-cyan"
-                        />
-                      )}
-                      <Icon
-                        name={item.icon}
-                        className={clsx(
-                          "w-[18px] h-[18px] shrink-0 transition-colors duration-200",
-                          esActivo ? "text-accent-neon" : "text-gray-600"
-                        )}
-                      />
-                      <span className="truncar flex-1">{item.label}</span>
+                      <Icon name={item.icon} className={clsx("w-[19px] h-[19px] shrink-0", enSeccion ? "text-accent" : "text-gray-400")} />
+                      {!compacta && <span className="truncar flex-1">{item.label}</span>}
                       {item.href === "/dashboard/mensajes" && totalNoLeidos > 0 && (
-                        <span className="min-w-5 h-5 px-1.5 rounded-full bg-signal-ok text-base-950 text-[11px] font-bold flex items-center justify-center tabular-nums shrink-0">
+                        <span
+                          className={clsx(
+                            "min-w-5 h-5 px-1.5 rounded-full bg-signal-ok text-base-950 text-[11px] font-bold flex items-center justify-center tabular-nums",
+                            compacta && "absolute top-0 right-1"
+                          )}
+                        >
                           {totalNoLeidos > 99 ? "99+" : totalNoLeidos}
                         </span>
                       )}
-                      {item.paso && (
-                        <span
-                          className={clsx(
-                            "font-mono text-[10px] tabular-nums shrink-0",
-                            esActivo ? "text-accent-soft/80" : "text-gray-700"
-                          )}
-                        >
-                          {item.paso}
-                        </span>
-                      )}
                     </Link>
-                    {submenuAbierto && item.children && (
-                      <div className="ml-5 mt-0.5 border-l border-base-600 pl-2 space-y-0.5">
-                        {item.children.map((child) => {
-                          const esHijoActivo = activo === child.href;
-                          return (
-                            <Link
-                              key={child.href}
-                              href={child.href}
-                              onClick={onNavigate}
-                              aria-current={esHijoActivo ? "page" : undefined}
-                              className={clsx(
-                                "block rounded-lg px-2.5 py-1.5 text-xs transition-colors",
-                                esHijoActivo
-                                  ? "text-accent-soft font-medium"
-                                  : "text-gray-500 hover:bg-base-750 hover:text-gray-100"
-                              )}
-                            >
-                              {child.label}
-                            </Link>
-                          );
-                        })}
+                    {enSeccion && item.children && !compacta && (
+                      <div className="ml-[21px] my-1 border-l border-gray-100/10 pl-3">
+                        {item.children.map((hijo) => (
+                          <Link
+                            key={hijo.href}
+                            href={hijo.href}
+                            onClick={onNavigate}
+                            aria-current={activo === hijo.href ? "page" : undefined}
+                            className={clsx(
+                              "relative flex items-center h-8 px-3 rounded-lg text-[13px]",
+                              activo === hijo.href ? "text-accent-soft font-medium" : "text-gray-400 hover:text-gray-100"
+                            )}
+                          >
+                            {hijo.label}
+                          </Link>
+                        ))}
                       </div>
                     )}
                   </div>
                 );
               })}
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </nav>
 
-      {/* ---------- Usuario ---------- */}
-      <div className="p-2.5 border-t border-base-600">
-        <div className="flex items-center gap-2.5 px-1.5 py-2">
-          <div
-            className="w-9 h-9 rounded-full bg-base-700 border border-base-500
-                       flex items-center justify-center text-[11px] font-semibold
-                       text-gray-200 shrink-0"
-          >
-            {iniciales || "··"}
-          </div>
+      <div className={clsx("shrink-0 border-t border-gray-100/10 p-2.5", compacta ? "flex flex-col items-center gap-1" : "flex items-center gap-2")}>
+        <Avatar nombre={perfil.nombre_completo || "?"} url={perfil.avatar_url} className="w-9 h-9" />
+        {!compacta && (
           <div className="min-w-0 flex-1">
-            <p className="text-sm text-gray-100 truncar">{perfil.nombre_completo}</p>
-            <p className="text-[11px] text-gray-500 capitalize truncar">
-              {perfil.role}
-              {perfil.subrol ? ` · ${perfil.subrol}` : ""}
-            </p>
+            <p className="text-sm text-gray-50 truncar">{perfil.nombre_completo}</p>
+            <p className="text-xs text-gray-400">{ROL[perfil.role] || perfil.role}</p>
           </div>
-        </div>
-        <Link
-          href="/dashboard/integraciones"
-          onClick={onNavigate}
-          className="btn-ghost w-full mt-1.5 text-sm justify-start px-1.5"
-        >
-          <Icon name="ajustes" className="w-4 h-4" />
-          Integraciones
+        )}
+        <Link href="/dashboard/integraciones" onClick={onNavigate} className="p-2 text-gray-400 hover:text-gray-50" aria-label="Integraciones" title="Integraciones">
+          <Icon name="ajustes" className="w-[18px] h-[18px]" />
         </Link>
-        <button onClick={logout} className="btn-secondary w-full mt-1.5 text-sm">
-          <Icon name="salir" className="w-4 h-4" />
-          Cerrar sesión
+        <button onClick={logout} className="p-2 text-gray-400 hover:text-gray-50" aria-label="Cerrar sesión" title="Cerrar sesión">
+          <Icon name="salir" className="w-[18px] h-[18px]" />
         </button>
       </div>
     </aside>

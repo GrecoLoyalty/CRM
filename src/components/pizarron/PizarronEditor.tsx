@@ -390,7 +390,7 @@ export default function PizarronEditor({ pizarrones: iniciales, userId, puedeAdm
             >
               {item.titulo}
               {item.compartido && (
-                <span className="ml-2 text-[10px] uppercase tracking-wide text-accent-soft">Compartido</span>
+                <span className="ml-2 text-[11px] text-accent-soft">Compartido</span>
               )}
             </button>
           ))}
@@ -705,7 +705,7 @@ export default function PizarronEditor({ pizarrones: iniciales, userId, puedeAdm
                 tabIndex={conectar && editable ? 0 : undefined}
               >
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider opacity-70">
+                  <span className="text-[11px] font-boldr opacity-70">
                     {elemento.tipo === "idea" ? "Idea" : "Texto"}
                   </span>
                   {editable && (

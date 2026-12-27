@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import { notificarPerfilesCRM } from "@/lib/notificaciones";
 
 // Root/CEO reasignan quién ejecuta una tarea de producción (Estética o
 // Desarrollo). La política `tareas_root_ceo_update` ya permite esto vía RLS;
@@ -18,11 +19,26 @@ export async function reasignarTareaEncargado(tareaId: string, nuevoAsignadoId: 
     throw new Error("Solo Root o CEO pueden reasignar tareas.");
   }
 
-  const { error } = await supabase
+  const { data: tarea, error } = await supabase
     .from("tareas")
     .update({ asignado_a: nuevoAsignadoId, asignado_automaticamente: false })
-    .eq("id", tareaId);
+    .eq("id", tareaId)
+    .select("titulo, cliente_id, depto")
+    .single();
   if (error) throw new Error(error.message);
+
+  if (nuevoAsignadoId) {
+    await notificarPerfilesCRM({
+      perfilIds: [nuevoAsignadoId],
+      remitenteId: user.id,
+      tipo: "tarea_asignada",
+      titulo: `Nueva tarea: ${tarea.titulo}`,
+      mensaje: "Dirección te la asignó.",
+      clienteId: tarea.cliente_id,
+    });
+  }
+  revalidatePath(`/dashboard/${tarea.depto}`);
+  if (tarea.cliente_id) revalidatePath(`/dashboard/cliente/${tarea.cliente_id}`);
 
   revalidatePath("/dashboard/root/clientes");
 }

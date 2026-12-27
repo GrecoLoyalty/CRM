@@ -10,7 +10,7 @@ interface Barra {
 
 export default function GraficaBarras({
   datos,
-  colorBarra = "#3AA7A1",
+  colorBarra = "#C3A25A",
   formatearValor = (v: number) => String(v),
   alturaViewBox = 260,
 }: {
@@ -20,7 +20,7 @@ export default function GraficaBarras({
   alturaViewBox?: number;
 }) {
   const svgRef = useRef<SVGSVGElement>(null);
-  const ANCHO = 640;
+  const ANCHO = 420;
   const ALTO = alturaViewBox;
 
   useEffect(() => {
@@ -34,7 +34,7 @@ export default function GraficaBarras({
         .attr("x", ANCHO / 2)
         .attr("y", ALTO / 2)
         .attr("text-anchor", "middle")
-        .attr("fill", "#6B7280")
+        .attr("fill", "#9A9EAF")
         .attr("font-size", 13)
         .text("Todavía no hay datos suficientes.");
       return;
@@ -61,7 +61,7 @@ export default function GraficaBarras({
       .attr("x2", anchoInterno)
       .attr("y1", altoInterno)
       .attr("y2", altoInterno)
-      .attr("stroke", "#232B3F")
+      .attr("stroke", "#3B4060")
       .attr("stroke-width", 1);
 
     const barra = g
@@ -90,8 +90,8 @@ export default function GraficaBarras({
       .attr("x", x.bandwidth() / 2)
       .attr("y", (d) => y(d.valor) - 6)
       .attr("text-anchor", "middle")
-      .attr("fill", "#D1D5DB")
-      .attr("font-size", 11)
+      .attr("fill", "#CDCFD7")
+      .attr("font-size", 13)
       .attr("font-weight", 600)
       .style("opacity", 0)
       .text((d) => formatearValor(d.valor))
@@ -108,10 +108,10 @@ export default function GraficaBarras({
       .append("text")
       .attr("x", (d) => (x(d.etiqueta) || 0) + x.bandwidth() / 2)
       .attr("text-anchor", "middle")
-      .attr("fill", "#6B7280")
-      .attr("font-size", 10)
+      .attr("fill", "#9A9EAF")
+      .attr("font-size", 12)
       .text((d) => d.etiqueta);
   }, [datos, colorBarra, formatearValor]);
 
-  return <svg ref={svgRef} viewBox={`0 0 ${ANCHO} ${ALTO}`} preserveAspectRatio="xMidYMid meet" className="w-full" style={{ height: ALTO }} />;
+  return <svg ref={svgRef} viewBox={`0 0 ${ANCHO} ${ALTO}`} preserveAspectRatio="xMidYMid meet" className="w-full h-auto" style={{ maxWidth: 640, margin: "0 auto" }} />;
 }

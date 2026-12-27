@@ -1,94 +1,53 @@
 import { createClient } from "@/lib/supabase/server";
-import FormularioCaptacion from "@/components/ventas/FormularioCaptacion";
-import ListaProspectos from "@/components/ventas/ListaProspectos";
+import Prospeccion from "@/components/ventas/Prospeccion";
+import { hoyMx } from "@/lib/fecha";
+import type { Cliente } from "@/lib/types";
 
-export default async function VentasPage() {
+const PAGINA = 1000; // tope por consulta de Supabase
+
+export default async function ProspeccionPage({ searchParams }: { searchParams: { p?: string } }) {
   const supabase = createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { data: perfil } = await supabase.from("perfiles").select("role").eq("id", user!.id).single();
-  const esLiderOVendedor = perfil?.role === "vendedor";
-
-  // Un vendedor debe ver tanto los clientes donde es el vendedor principal
-  // (vendedor_id) como aquellos donde Root/CEO lo agregó como parte del
-  // equipo de Ventas de ese cliente (cliente_equipo), aunque no sea el
-  // principal. Antes solo se filtraba por vendedor_id y esos clientes
-  // "desaparecían" para el resto del equipo asignado.
-  let idsPorEquipo: string[] = [];
-  if (esLiderOVendedor) {
-    const { data: equipo } = await supabase
-      .from("cliente_equipo")
-      .select("cliente_id")
-      .eq("perfil_id", user!.id)
-      .eq("depto", "ventas");
-    idsPorEquipo = (equipo || []).map((e) => e.cliente_id);
+  // Qué prospectos ve cada quien lo decide la base de datos: Dirección todos;
+  // Ventas los suyos y los que nadie ha tomado.
+  async function traerProspectos() {
+    const todos: Cliente[] = [];
+    for (let desde = 0; desde < 10 * PAGINA; desde += PAGINA) {
+      const { data, error } = await supabase
+        .from("clientes")
+        .select("*")
+        .eq("estado", "PROSPECTO")
+        .order("id")
+        .range(desde, desde + PAGINA - 1);
+      if (error) throw new Error(error.message);
+      todos.push(...((data || []) as Cliente[]));
+      if (!data || data.length < PAGINA) break;
+    }
+    return todos;
   }
 
-  let query = supabase
-    .from("clientes")
-    .select("*")
-    .in("estado", ["PROSPECTO"])
-    .order("created_at", { ascending: true });
-
-  if (esLiderOVendedor) {
-    query = idsPorEquipo.length > 0
-      ? query.or(`vendedor_id.eq.${user!.id},id.in.(${idsPorEquipo.join(",")})`)
-      : query.eq("vendedor_id", user!.id);
-  }
-
-  const { data: prospectos } = await query;
-  const { data: giros } = await supabase.from("giros_industria").select("*").eq("activo", true);
-
-  // KPIs simples — igual que arriba, cuentan tanto lo propio como lo que
-  // le tocó por ser parte del equipo de un cliente.
-  const filtroPropio = idsPorEquipo.length > 0
-    ? `vendedor_id.eq.${user!.id},id.in.(${idsPorEquipo.join(",")})`
-    : `vendedor_id.eq.${user!.id}`;
-
-  const { count: totalHistorico } = await supabase
-    .from("clientes")
-    .select("*", { count: "exact", head: true })
-    .or(filtroPropio);
-  const { count: cerrados } = await supabase
-    .from("clientes")
-    .select("*", { count: "exact", head: true })
-    .or(filtroPropio)
-    .neq("estado", "PROSPECTO");
-
-  const tasaCierre = totalHistorico ? Math.round(((cerrados || 0) / totalHistorico) * 100) : 0;
+  const [prospectos, { data: perfil }, { data: giros }, { data: vendedores }, { count: ganadosMes }] = await Promise.all([
+    traerProspectos(),
+    supabase.from("perfiles").select("role, nombre_completo").eq("id", user!.id).single(),
+    supabase.from("giros_industria").select("id, nombre").eq("activo", true).order("nombre"),
+    supabase.from("perfiles").select("id, nombre_completo").eq("role", "vendedor").eq("activo", true).order("nombre_completo"),
+    supabase.from("clientes").select("id", { count: "exact", head: true }).gte("fecha_cierre", `${hoyMx().slice(0, 7)}-01`),
+  ]);
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8">
-      <div>
-        <h1 className="text-2xl font-display font-semibold">Ventas</h1>
-        <p className="text-gray-500 text-sm mt-1">Captación de prospectos y cierre de contratos.</p>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="card p-4">
-          <p className="label-field">Tasa de cierre</p>
-          <p className="text-3xl font-display font-semibold text-accent-soft">{tasaCierre}%</p>
-        </div>
-        <div className="card p-4">
-          <p className="label-field">Prospectos en pipeline</p>
-          <p className="text-3xl font-display font-semibold">{prospectos?.length || 0}</p>
-        </div>
-        <div className="card p-4">
-          <p className="label-field">Clientes cerrados (histórico)</p>
-          <p className="text-3xl font-display font-semibold">{cerrados || 0}</p>
-        </div>
-      </div>
-
-      <div className="space-y-6">
-        <FormularioCaptacion giros={giros || []} />
-        <ListaProspectos
-          prospectos={prospectos || []}
-          userId={user!.id}
-          esRoot={perfil?.role === "root"}
-        />
-      </div>
-    </div>
+    <Prospeccion
+      prospectos={prospectos}
+      giros={giros || []}
+      vendedores={vendedores || []}
+      userId={user!.id}
+      nombreUsuario={perfil?.nombre_completo || ""}
+      rol={perfil?.role || "vendedor"}
+      ganadosMes={ganadosMes || 0}
+      hoy={hoyMx()}
+      inicialId={searchParams.p}
+    />
   );
 }

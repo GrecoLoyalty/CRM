@@ -8,7 +8,7 @@ import Icon from "@/components/ui/Icon";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 
-export default function ChatWidget({ userId, ocultarBoton }: { userId: string; esCeo: boolean; ocultarBoton?: boolean }) {
+export default function ChatWidget({ userId, ocultarBoton }: { userId: string; ocultarBoton?: boolean }) {
   const { personas } = useMensajes();
   const final = useRef<HTMLDivElement>(null);
   const [abierto, setAbierto] = useState(false);
@@ -23,7 +23,7 @@ export default function ChatWidget({ userId, ocultarBoton }: { userId: string; e
   useEffect(() => {
     if (!abierto) return;
     (async () => {
-      const { data } = await supabase.from("clientes").select("id, nombre_empresa").neq("estado", "HISTORICO").order("nombre_empresa");
+      const { data } = await supabase.from("clientes").select("id, nombre_empresa").not("estado", "in", "(PROSPECTO,HISTORICO)").order("nombre_empresa");
       setClientes(data || []);
     })();
   }, [abierto]);
@@ -79,7 +79,7 @@ export default function ChatWidget({ userId, ocultarBoton }: { userId: string; e
   }
 
   return (
-    <div className="fixed bottom-4 right-4 md:bottom-5 md:right-5 z-40">
+    <div className="fixed bottom-24 right-4 md:bottom-5 md:right-5 z-40">
       {abierto && (
         <div className="w-[88vw] max-w-80 h-[65vh] max-h-96 card flex flex-col mb-2 shadow-2xl">
           <div className="p-3 border-b border-base-600">
@@ -126,7 +126,7 @@ export default function ChatWidget({ userId, ocultarBoton }: { userId: string; e
           aria-label="Chat de clientes"
           title="Chat de clientes"
           aria-expanded={abierto}
-          className="w-14 h-14 rounded-full bg-accent text-base-950 shadow-lg flex items-center justify-center ml-auto"
+          className={`${abierto ? "flex" : "hidden md:flex"} w-12 h-12 md:w-14 md:h-14 rounded-full bg-accent text-base-950 shadow-lg items-center justify-center ml-auto`}
         >
           <Icon name={abierto ? "cerrar" : "clientes"} className="w-6 h-6" />
         </button>

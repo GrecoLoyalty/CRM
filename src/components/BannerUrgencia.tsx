@@ -25,7 +25,7 @@ export default function BannerUrgencia({ banners }: { banners: any[] }) {
                 )}
               />
               <div className="min-w-0 flex-1">
-                <span className="font-semibold uppercase text-[10px] tracking-[0.1em] opacity-90">
+                <span className="font-semibold uppercase text-[11px] tracking-[0.1em] opacity-90">
                   {b.nivel}
                 </span>
                 <p className="text-sm text-gray-100 mt-0.5 leading-snug">{b.mensaje}</p>

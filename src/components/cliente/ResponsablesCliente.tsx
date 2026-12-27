@@ -54,7 +54,7 @@ export default function ResponsablesCliente({
   return (
     <section className="card p-5">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="font-display font-semibold text-sm text-gray-400 uppercase tracking-wide">Encargados</h2>
+        <h2 className="font-display font-semibold text-xl">Encargados</h2>
         {puedeEditar && !editando && (
           <button onClick={() => setEditando(true)} className="text-xs text-accent-soft hover:underline">
             Reasignar
@@ -65,7 +65,7 @@ export default function ResponsablesCliente({
       {!editando ? (
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
           <div>
-            <dt className="text-xs text-gray-500 uppercase tracking-wide">Ventas</dt>
+            <dt className="text-xs text-gray-500">Ventas</dt>
             <dd className="mt-0.5">
               {vendedor?.nombre_completo || "— sin asignar —"}
               {equipoExtra("ventas", vendedor?.nombre_completo).length > 0 && (
@@ -74,7 +74,7 @@ export default function ResponsablesCliente({
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-gray-500 uppercase tracking-wide">Análisis</dt>
+            <dt className="text-xs text-gray-500">Análisis</dt>
             <dd className="mt-0.5">
               {analista?.nombre_completo || "— sin asignar —"}
               {equipoExtra("analisis", analista?.nombre_completo).length > 0 && (
@@ -83,11 +83,11 @@ export default function ResponsablesCliente({
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-gray-500 uppercase tracking-wide">Estética Visual</dt>
+            <dt className="text-xs text-gray-500">Estética Visual</dt>
             <dd className="mt-0.5">{encargadosEstetica.length ? encargadosEstetica.join(", ") : equipoPorDepto.estetica?.join(", ") || "— sin tareas activas —"}</dd>
           </div>
           <div>
-            <dt className="text-xs text-gray-500 uppercase tracking-wide">Desarrollo</dt>
+            <dt className="text-xs text-gray-500">Desarrollo</dt>
             <dd className="mt-0.5">{encargadosDesarrollo.length ? encargadosDesarrollo.join(", ") : equipoPorDepto.desarrollo?.join(", ") || "— sin tareas activas —"}</dd>
           </div>
         </dl>

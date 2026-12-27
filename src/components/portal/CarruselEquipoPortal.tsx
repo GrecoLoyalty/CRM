@@ -43,7 +43,7 @@ export default function CarruselEquipoPortal({ miembros }: { miembros: MiembroEq
     <section className="card p-5 mt-8" aria-labelledby="equipo-portal-heading">
       <div className="flex items-center justify-between gap-3 mb-4">
         <div>
-          <p className="text-xs uppercase tracking-wide text-gray-500">El equipo asignado</p>
+          <p className="text-xs text-gray-500">El equipo asignado</p>
           <h2 id="equipo-portal-heading" className="font-display font-semibold mt-1">
             Personas que te acompañan
           </h2>
@@ -100,7 +100,7 @@ export default function CarruselEquipoPortal({ miembros }: { miembros: MiembroEq
               </span>
             )}
             <div className="min-w-0">
-              <span className={`inline-block text-[10px] px-2 py-0.5 rounded-full mb-2 ${DEPTO_COLOR[miembro.depto]}`}>
+              <span className={`inline-block text-[11px] px-2 py-0.5 rounded-full mb-2 ${DEPTO_COLOR[miembro.depto]}`}>
                 {DEPTO_LABEL[miembro.depto]}
               </span>
               <p className="font-medium text-sm text-gray-100 break-words">{miembro.nombre_completo}</p>

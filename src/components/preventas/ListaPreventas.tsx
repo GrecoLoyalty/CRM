@@ -76,7 +76,7 @@ export default function ListaPreventas({
   return (
     <section className="card p-5">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <h2 className="font-display font-semibold">Preventas</h2>
+        <h2 className="font-display text-xl font-semibold">Preventas</h2>
         <input
           type="search"
           value={busqueda}

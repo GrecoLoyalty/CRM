@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { guardarBriefing, enviarAProduccion } from "@/app/dashboard/analisis/actions";
 import type { Cliente } from "@/lib/types";
 import clsx from "clsx";
 
 export default function ClienteAnalisisCard({ cliente }: { cliente: Cliente }) {
+  const formulario = useRef<HTMLFormElement>(null);
   const [abierto, setAbierto] = useState(false);
   const [briefing, setBriefing] = useState(cliente.briefing_texto || "");
   const [rutaVisual, setRutaVisual] = useState(cliente.ruta_visual);
@@ -32,9 +33,12 @@ export default function ClienteAnalisisCard({ cliente }: { cliente: Cliente }) {
     setEnviando(true);
     setErrorEnvio(null);
     try {
-      await enviarAProduccion(cliente.id);
-    } catch (e: any) {
-      setErrorEnvio(e.message.includes("BRIEFING_REQUERIDO") ? "Falta el Briefing." : "Falta activar al menos una ruta.");
+      // Envía lo que está en pantalla, aunque no se haya pulsado "Guardar".
+      if (formulario.current) await guardarBriefing(cliente.id, new FormData(formulario.current));
+      const r = await enviarAProduccion(cliente.id);
+      if (r.error) setErrorEnvio(r.error);
+    } catch {
+      setErrorEnvio("No se pudo enviar. Revisa tu conexión e intenta de nuevo.");
     } finally {
       setEnviando(false);
     }
@@ -55,29 +59,20 @@ export default function ClienteAnalisisCard({ cliente }: { cliente: Cliente }) {
           <Link href={`/dashboard/cliente/${cliente.id}`} className="text-xs text-accent-soft underline">
             Ver ficha completa y bitácora →
           </Link>
-          {/* Interfaz de doble entrada */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Lo que Ventas ya averiguó */}
+          <div>
             <div className="bg-base-900 rounded-lg p-4 border border-base-600">
-              <p className="label-field">Datos del Vendedor (automático)</p>
+              <p className="label-field">Lo que averiguó Ventas</p>
               <dl className="text-sm space-y-1 mt-2">
                 <div><dt className="inline text-gray-500">Necesidad: </dt><dd className="inline">{cliente.necesidad_detectada}</dd></div>
                 <div><dt className="inline text-gray-500">Presupuesto: </dt><dd className="inline capitalize">{cliente.presupuesto_estimado || "—"}</dd></div>
                 <div><dt className="inline text-gray-500">Fuente: </dt><dd className="inline capitalize">{cliente.fuente_lead || "—"}</dd></div>
               </dl>
             </div>
-            <div className="bg-base-900 rounded-lg p-4 border border-base-600">
-              <p className="label-field">Formulario de Profundidad (externo)</p>
-              <p className="text-sm text-gray-500 mt-2">
-                Enlace único enviado al cliente (expira en 72h). Aún sin respuesta.
-              </p>
-              <code className="text-xs text-accent-soft break-all block mt-2">
-                /formulario/{cliente.form_profundidad_token}
-              </code>
-            </div>
           </div>
 
           {/* Briefing obligatorio */}
-          <form action={onGuardar} className="space-y-3">
+          <form ref={formulario} action={onGuardar} className="space-y-3">
             <div>
               <label className="label-field">Briefing (instrucciones para producción) *</label>
               <textarea

@@ -58,7 +58,7 @@ export default function SolicitarAccesoPage() {
             <div className="w-8 h-8 rounded-md bg-accent flex items-center justify-center font-display font-bold text-base-900">G</div>
             <span className="font-display text-xl tracking-tight">GRESANOVA</span>
           </div>
-          <p className="text-xs uppercase tracking-[0.2em] text-gray-500">Solicitar acceso</p>
+          <p className="text-xs text-gray-500">Solicitar acceso</p>
         </div>
 
         <form onSubmit={handleSubmit} className="card p-6 space-y-4">

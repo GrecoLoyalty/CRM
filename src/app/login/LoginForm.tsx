@@ -40,7 +40,7 @@ export default function LoginForm() {
       >
         <defs>
           <pattern id="flow" width="120" height="120" patternUnits="userSpaceOnUse">
-            <path d="M0 60 H120 M60 0 V120" stroke="#2F8BFF" strokeWidth="1" />
+            <path d="M0 60 H120 M60 0 V120" stroke="#C3A25A" strokeWidth="1" />
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill="url(#flow)" />
@@ -67,7 +67,7 @@ export default function LoginForm() {
               GRESANOVA
             </span>
           </div>
-          <p className="text-[10px] uppercase tracking-[0.2em] text-gray-500">
+          <p className="text-[11px] text-gray-500">
             Sistema Operativo Interno
           </p>
         </div>
@@ -160,7 +160,7 @@ export default function LoginForm() {
             className="inline-block text-xs text-gray-400 hover:text-accent-soft
                        transition-colors duration-200"
           >
-            ¿Nuevo en el equipo? Solicitá acceso
+            ¿Nuevo en el equipo? Solicita acceso
           </a>
           <p className="text-[11px] text-gray-600">Confidencial — Solo uso interno</p>
         </div>

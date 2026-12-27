@@ -66,7 +66,7 @@ export default function NotificacionesBell({ userId }: { userId: string }) {
               texto: n.mensaje || "",
               url: rutaDeAviso(n.tipo, n.cliente_id),
               icono: iconoDeAviso(n.tipo),
-              fija: n.tipo === "tarea_asignada" || n.tipo === "ticket",
+              fija: n.tipo.startsWith("tarea_") && n.tipo !== "tarea_respuesta" ? true : n.tipo === "ticket",
               alAbrir: () => marcar(n.id),
             },
             "aviso"
@@ -112,7 +112,7 @@ export default function NotificacionesBell({ userId }: { userId: string }) {
       >
         <Icon name="campana" className="w-5 h-5" />
         {noLeidas > 0 && (
-          <span className="absolute -top-2 -right-2 min-w-[22px] h-[22px] px-1 bg-signal-urgent text-white text-xs font-bold rounded-full flex items-center justify-center tabular-nums">
+          <span className="absolute -top-2 -right-2 min-w-[22px] h-[22px] px-1 bg-signal-urgent text-base-950 text-xs font-bold rounded-full flex items-center justify-center tabular-nums">
             {noLeidas > 99 ? "99+" : noLeidas}
           </span>
         )}

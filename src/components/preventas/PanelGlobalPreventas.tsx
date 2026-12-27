@@ -71,7 +71,7 @@ export default function PanelGlobalPreventas({
     <section className="card p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-display font-semibold">Panel Root · Avance y pagos</h2>
+          <h2 className="font-display text-xl font-semibold">Panel Root · Avance y pagos</h2>
           <p className="mt-1 text-sm text-gray-500">
             Lo que cambies aquí lo ven TODOS los clientes en su ticket (avance general, datos bancarios y novedades).
           </p>

@@ -148,7 +148,7 @@ export default function ModalNuevoTicket({
                 {perfiles.map((p) => (
                   <label key={p.id} className="flex items-center gap-2 text-sm text-gray-300">
                     <input type="checkbox" checked={destinatarios.includes(p.id)} onChange={() => alternarDestinatario(p.id)} />
-                    <span className="w-2 h-2 rounded-full" style={{ backgroundColor: p.color_calendario || "#3AA7A1" }} />
+                    <span className="w-2 h-2 rounded-full" style={{ backgroundColor: p.color_calendario || "#C3A25A" }} />
                     {p.nombre_completo}
                   </label>
                 ))}

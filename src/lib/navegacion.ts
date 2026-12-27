@@ -1,140 +1,123 @@
 import type { IconName } from "@/components/ui/Icon";
+import type { Perfil } from "@/lib/types";
 
-export type Item = { href: string; label: string; icon: IconName; paso?: number; children?: Item[] };
+export type Item = { href: string; label: string; icon: IconName; children?: Item[] };
 export type Grupo = { titulo?: string; items: Item[] };
 
-// Una sola línea de trabajo:
-//   Flujo de producción (cliente de principio a fin) → Mi trabajo (lo mío del día) → Dirección.
-const MI_TRABAJO: Item[] = [
+// El menú sigue el camino del cliente: se prospecta, se vuelve cliente, se
+// analiza y se produce. Cada rol ve solo lo que usa, siempre en el mismo orden.
+const DIARIO: Item[] = [
+  { href: "/dashboard", label: "Inicio", icon: "inicio" },
   { href: "/dashboard/mensajes", label: "Mensajes", icon: "mensajes" },
   { href: "/dashboard/mis-tareas", label: "Mis tareas", icon: "tareas" },
-  { href: "/dashboard/tickets", label: "Tickets", icon: "tickets" },
   { href: "/dashboard/calendario", label: "Calendario", icon: "calendario" },
-  { href: "/dashboard/marketing/para-publicar", label: "Para publicar", icon: "calendario" },
-  { href: "/dashboard/pizarron", label: "Pizarrón", icon: "pizarron" },
 ];
 
-// El contenido (planificar, guiones, marcas) cuelga directo de Análisis:
-// antes había una pantalla intermedia que solo repetía estos tres enlaces.
+const PROSPECCION: Item = { href: "/dashboard/ventas", label: "Prospección", icon: "ventas" };
+const CLIENTES: Item = { href: "/dashboard/clientes", label: "Clientes", icon: "clientes" };
+const PREVENTAS: Item = { href: "/dashboard/preventas", label: "Preventas", icon: "paquete" };
+
 const CONTENIDO: Item[] = [
   { href: "/dashboard/marketing/calendario", label: "Planificar y asignar", icon: "calendario" },
   { href: "/dashboard/marketing/guiones", label: "Guiones", icon: "analisis" },
   { href: "/dashboard/marketing/marcas", label: "Marcas", icon: "analisis" },
 ];
+const ANALISIS: Item = { href: "/dashboard/analisis", label: "Análisis", icon: "analisis", children: CONTENIDO };
+const PLAN_CONTENIDO: Item = { href: "/dashboard/marketing/calendario", label: "Contenido", icon: "analisis", children: CONTENIDO.slice(1) };
+const ESTETICA: Item = { href: "/dashboard/estetica", label: "Estética Visual", icon: "estetica" };
+const DESARROLLO: Item = { href: "/dashboard/desarrollo", label: "Desarrollo", icon: "desarrollo" };
 
-const ANALISIS: Item = {
-  href: "/dashboard/analisis",
-  label: "Análisis",
-  icon: "analisis",
-  paso: 2,
-  children: CONTENIDO,
-};
+const AGUILA: Item = { href: "/dashboard/ceo", label: "Vista de Águila", icon: "aguila" };
 
-const FLUJO: Item[] = [
-  { href: "/dashboard/ventas", label: "Ventas", icon: "ventas", paso: 1 },
-  ANALISIS,
-  { href: "/dashboard/estetica", label: "Estética Visual", icon: "estetica", paso: 3 },
-  { href: "/dashboard/desarrollo", label: "Desarrollo", icon: "desarrollo", paso: 4 },
+const EQUIPO: Item[] = [
+  { href: "/dashboard/tickets", label: "Tickets", icon: "tickets" },
+  { href: "/dashboard/marketing/para-publicar", label: "Para publicar", icon: "enviar" },
+  { href: "/dashboard/pizarron", label: "Pizarrón", icon: "pizarron" },
 ];
 
 const DIRECCION: Item[] = [
-  { href: "/dashboard/ceo", label: "Vista de Águila", icon: "aguila" },
+  AGUILA,
   { href: "/dashboard/ceo/tareas", label: "Asignar tarea", icon: "asignar" },
   { href: "/dashboard/ceo/boveda", label: "Bóveda", icon: "boveda" },
 ];
 
-const PREVENTAS: Item = { href: "/dashboard/preventas", label: "Preventas", icon: "paquete" };
+const ADMINISTRACION: Item[] = [
+  { href: "/dashboard/root", label: "Accesos y metas", icon: "escudo" },
+  { href: "/dashboard/root/clientes", label: "Equipo por cliente", icon: "asignar" },
+  { href: "/dashboard/root/empresa", label: "Empresa y reportes", icon: "ajustes" },
+];
 
-const VISTA_EJECUTIVA: Item = { href: "/dashboard/ceo", label: "Vista de Águila", icon: "aguila" };
+const VENTAS_COMPLETO: Grupo = { titulo: "Ventas", items: [PROSPECCION, CLIENTES, PREVENTAS] };
+const PRODUCCION_COMPLETO: Grupo = { titulo: "Producción", items: [ANALISIS, ESTETICA, DESARROLLO] };
 
 export const NAV_POR_ROL: Record<string, Grupo[]> = {
   root: [
-    {
-      items: [
-        { href: "/dashboard/root", label: "Panel Root", icon: "escudo" },
-        { href: "/dashboard/root/clientes", label: "Clientes", icon: "clientes" },
-        { href: "/dashboard/root/empresa", label: "Empresa y reportes", icon: "aguila" },
-      ],
-    },
-    { titulo: "Flujo de producción", items: FLUJO },
-    { titulo: "Venta de productos", items: [PREVENTAS] },
-    { titulo: "Mi trabajo", items: MI_TRABAJO },
+    { items: DIARIO },
+    VENTAS_COMPLETO,
+    PRODUCCION_COMPLETO,
+    { titulo: "Equipo", items: EQUIPO },
     { titulo: "Dirección", items: DIRECCION },
+    { titulo: "Administración", items: ADMINISTRACION },
   ],
   ceo: [
-    { titulo: "Flujo de producción", items: FLUJO },
-    { titulo: "Venta de productos", items: [PREVENTAS] },
-    { titulo: "Mi trabajo", items: MI_TRABAJO },
+    { items: DIARIO },
+    VENTAS_COMPLETO,
+    PRODUCCION_COMPLETO,
+    { titulo: "Equipo", items: EQUIPO },
     { titulo: "Dirección", items: DIRECCION },
   ],
+  vendedor: [{ items: DIARIO }, VENTAS_COMPLETO, { titulo: "Equipo", items: [AGUILA, ...EQUIPO] }],
   analista: [
-    { titulo: "Flujo de producción", items: [ANALISIS, VISTA_EJECUTIVA] },
-    { titulo: "Mi trabajo", items: MI_TRABAJO },
-  ],
-  vendedor: [
-    { titulo: "Flujo de producción", items: [{ href: "/dashboard/ventas", label: "Ventas", icon: "ventas" }, VISTA_EJECUTIVA] },
-    { titulo: "Venta de productos", items: [PREVENTAS] },
-    { titulo: "Mi trabajo", items: MI_TRABAJO },
+    { items: DIARIO },
+    { titulo: "Producción", items: [CLIENTES, ANALISIS] },
+    { titulo: "Equipo", items: [AGUILA, ...EQUIPO] },
   ],
   produccion: [
-    {
-      titulo: "Flujo de producción",
-      items: [
-        { href: "/dashboard/estetica", label: "Estética Visual", icon: "estetica" },
-        { href: "/dashboard/desarrollo", label: "Desarrollo", icon: "desarrollo" },
-        VISTA_EJECUTIVA,
-      ],
-    },
-    { titulo: "Mi trabajo", items: MI_TRABAJO },
+    { items: DIARIO },
+    { titulo: "Producción", items: [CLIENTES, ESTETICA, DESARROLLO] },
+    { titulo: "Equipo", items: [AGUILA, ...EQUIPO] },
   ],
   marketing: [
-    { titulo: "Flujo de producción", items: [ANALISIS] },
-    { titulo: "Mi trabajo", items: MI_TRABAJO },
+    { items: DIARIO },
+    { titulo: "Producción", items: [CLIENTES, PLAN_CONTENIDO] },
+    { titulo: "Equipo", items: [AGUILA, ...EQUIPO] },
   ],
 };
 
-/* Rutas que no están en el menú pero sí necesitan título en la cabecera */
-const TITULOS_EXTRA: { href: string; label: string }[] = [
-  { href: "/dashboard/cliente", label: "Ficha de cliente" },
-  { href: "/dashboard", label: "Inicio" },
-];
-
-/**
- * Devuelve el href del elemento de menú activo.
- * Gana la ruta más específica, para que /dashboard/ceo/boveda no
- * encienda además "Vista de Águila" (/dashboard/ceo).
- */
-export function resolverActivo(
-  pathname: string | null,
-  grupos: Grupo[]
-): string | null {
-  if (!pathname) return null;
-  const hrefs = grupos.flatMap((g) => g.items.flatMap((item) => [
-    item.href,
-    ...(item.children?.map((child) => child.href) || []),
-  ]));
-  const coincidencias = hrefs.filter(
-    (h) => pathname === h || pathname.startsWith(h + "/")
-  );
-  if (coincidencias.length === 0) return null;
-  return coincidencias.reduce((a, b) => (b.length > a.length ? b : a));
+/** Los cuatro accesos de la barra inferior del celular. */
+export function barraMovil(perfil: Pick<Perfil, "role" | "depto">): Item[] {
+  const propio: Record<string, Item> = {
+    root: PROSPECCION,
+    ceo: PROSPECCION,
+    vendedor: PROSPECCION,
+    analista: ANALISIS,
+    marketing: PLAN_CONTENIDO,
+    produccion: perfil.depto === "desarrollo" ? DESARROLLO : ESTETICA,
+  };
+  return [DIARIO[0], propio[perfil.role] || CLIENTES, DIARIO[1], DIARIO[2]];
 }
 
-/** Nombre legible de la sección actual, para la cabecera. */
+export function itemsDeRol(role: string): Item[] {
+  return (NAV_POR_ROL[role] || []).flatMap((g) => g.items.flatMap((i) => [i, ...(i.children || [])]));
+}
+
+/* Rutas que no están en el menú pero sí necesitan título en la cabecera */
+const TITULOS_EXTRA = [
+  { href: "/dashboard/cliente", label: "Ficha de cliente" },
+  { href: "/dashboard/integraciones", label: "Integraciones" },
+];
+
+/** Gana la ruta más específica: /dashboard/ceo/boveda no enciende también /dashboard/ceo. */
+function masEspecifica<T extends { href: string }>(pathname: string | null, opciones: T[]): T | null {
+  return opciones
+    .filter((o) => pathname === o.href || (o.href !== "/dashboard" && pathname?.startsWith(o.href + "/")))
+    .reduce<T | null>((a, b) => (!a || b.href.length > a.href.length ? b : a), null);
+}
+
+export function resolverActivo(pathname: string | null, items: Item[]): string | null {
+  return masEspecifica(pathname, items)?.href ?? null;
+}
+
 export function tituloDeRuta(pathname: string | null, role: string): string {
-  if (!pathname) return "Inicio";
-
-  const items = (NAV_POR_ROL[role] || []).flatMap((g) => g.items.flatMap((i) => [i, ...(i.children || [])]));
-  const candidatos: { href: string; label: string }[] = [
-    ...items.map((i) => ({ href: i.href, label: i.label })),
-    ...TITULOS_EXTRA,
-  ];
-
-  const coincidencias = candidatos.filter(
-    (c) => pathname === c.href || pathname.startsWith(c.href + "/")
-  );
-  if (coincidencias.length === 0) return "Inicio";
-
-  return coincidencias.reduce((a, b) => (b.href.length > a.href.length ? b : a))
-    .label;
+  return masEspecifica(pathname, [...itemsDeRol(role), ...TITULOS_EXTRA])?.label ?? "GRESANOVA";
 }

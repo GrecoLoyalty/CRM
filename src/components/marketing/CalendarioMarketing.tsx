@@ -257,7 +257,7 @@ export default function CalendarioMarketing({ marcas, perfiles, guiones, publica
 
       {vista === "lista" ? <div className="space-y-2">
         {dias.map((day) => <div key={fechaLocal(day)} onDragOver={(e) => e.preventDefault()} onDrop={() => arrastrada && soltarEnDia(arrastrada, day)} className="card p-3 min-h-16">
-          <h3 className="text-xs uppercase tracking-wide text-gray-500 mb-2">{day.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" })}</h3>
+          <h3 className="text-xs text-gray-500 mb-2">{day.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" })}</h3>
           <div className="flex flex-wrap gap-2">{publicacionesDelDia(day).map((pub) => <TarjetaPublicacion key={pub.id} pub={pub} marca={marcas.find((m) => m.id === pub.marca_id)} responsable={perfiles.find((p) => p.id === pub.responsable_id)} draggable={pub.estado === "pendiente"} onDragStart={() => setArrastrada(pub.id)} onClick={() => abrirEdicion(pub)} />)}</div>
         </div>)}
         {!filtradas.some((p) => dias.some((day) => fechaLocal(new Date(p.fecha_hora)) === fechaLocal(day))) && <div className="card p-8 text-center text-gray-500">No hay publicaciones en este periodo.</div>}
@@ -294,9 +294,9 @@ function TarjetaPublicacion({ pub, marca, responsable, draggable, onDragStart, o
   const hora = new Date(pub.fecha_hora).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
   return <button type="button" draggable={draggable} onDragStart={onDragStart} onClick={onClick}
     title={`${hora} · ${marca?.nombre || "Marca"} · ${pub.plataforma} · ${responsable?.nombre_completo || "Sin responsable asignado"}`}
-    className={`w-full text-left rounded-md px-1.5 py-1 text-[10px] sm:text-xs border-l-2 ${compact ? "truncate" : "sm:py-1.5"} ${pub.estado === "publicado" ? "opacity-60" : ""}`}
-    style={{ backgroundColor: `${marca?.color || "#3AA7A1"}22`, borderColor: marca?.color || "#3AA7A1" }}>
-    <span className="font-mono">{hora}</span>{!compact && <span className="hidden sm:inline"> · {marca?.nombre} · </span>}<span>{pub.plataforma}</span>{!compact && <span className="block truncate text-[10px] opacity-75">{responsable?.nombre_completo || "Sin responsable"}</span>}{pub.estado === "publicado" && " ✓"}
+    className={`w-full text-left rounded-md px-1.5 py-1 text-[11px] sm:text-xs border-l-2 ${compact ? "truncate" : "sm:py-1.5"} ${pub.estado === "publicado" ? "opacity-60" : ""}`}
+    style={{ backgroundColor: `${marca?.color || "#C3A25A"}22`, borderColor: marca?.color || "#C3A25A" }}>
+    <span className="font-mono">{hora}</span>{!compact && <span className="hidden sm:inline"> · {marca?.nombre} · </span>}<span>{pub.plataforma}</span>{!compact && <span className="block truncate text-[11px] opacity-75">{responsable?.nombre_completo || "Sin responsable"}</span>}{pub.estado === "publicado" && " ✓"}
   </button>;
 }
 

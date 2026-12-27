@@ -38,7 +38,7 @@ export default function MarcasPanel({ marcas, clientes }: { marcas: Marca[]; cli
         cliente_id: String(form.get("cliente_id") || "") || null,
         nombre: String(form.get("nombre") || ""),
         logo_url: String(form.get("logo_url") || ""),
-        color: String(form.get("color") || "#3AA7A1"),
+        color: String(form.get("color") || "#C3A25A"),
         plataformas_activas: [
           ...form.getAll("plataformas").map(String),
           ...String(form.get("plataformas_extra") || "").split(","),
@@ -169,7 +169,7 @@ export default function MarcasPanel({ marcas, clientes }: { marcas: Marca[]; cli
               <input name="logo_url" type="url" defaultValue={editando?.logo_url || ""} className="input-field mt-1" placeholder="https://" />
             </label>
             <label className="flex items-center gap-3 text-sm text-gray-300">Color de marca
-              <input name="color" type="color" defaultValue={editando?.color || "#3AA7A1"} className="h-10 w-14 rounded bg-base-800 border border-base-600" />
+              <input name="color" type="color" defaultValue={editando?.color || "#C3A25A"} className="h-10 w-14 rounded bg-base-800 border border-base-600" />
             </label>
             <fieldset>
               <legend className="text-sm text-gray-300 mb-2">Plataformas activas</legend>

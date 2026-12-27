@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import { enviarAvisosDelFlujo } from "@/lib/notificaciones";
 import type { EstadoTarea } from "@/lib/types";
 
 export async function actualizarEstadoTarea(tareaId: string, nuevoEstado: EstadoTarea, linkEntregable?: string, path?: string) {
@@ -10,9 +11,14 @@ export async function actualizarEstadoTarea(tareaId: string, nuevoEstado: Estado
   if (linkEntregable) update.link_entregable = linkEntregable;
   if (nuevoEstado === "COMPLETADA" || nuevoEstado === "PUBLICADO") update.completada_at = new Date().toISOString();
 
-  const { error } = await supabase.from("tareas").update(update).eq("id", tareaId);
+  const inicio = new Date();
+  const { data: tarea, error } = await supabase.from("tareas").update(update).eq("id", tareaId).select("cliente_id").maybeSingle();
   if (error) throw new Error(error.message);
+  if (!tarea) throw new Error("Esta tarea la lleva otra persona.");
+  await enviarAvisosDelFlujo(tarea.cliente_id, inicio);
   revalidatePath(path || "/dashboard");
+  revalidatePath("/dashboard/mis-tareas");
+  revalidatePath("/dashboard/clientes");
 }
 
 export async function eliminarTareaEstetica(

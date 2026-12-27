@@ -96,7 +96,7 @@ export default function BitacoraCliente({
 
   return (
     <section className="card p-5">
-      <h2 className="font-display font-semibold text-sm text-gray-400 uppercase tracking-wide mb-1">Bitácora del cliente</h2>
+      <h2 className="font-display font-semibold text-xl mb-1">Bitácora del cliente</h2>
       <p className="text-xs text-gray-500 mb-4">Visible para todos los departamentos con acceso a este cliente. Deja aquí tu avance, notas o links.</p>
 
       <div className="space-y-3 mb-5 max-h-96 overflow-y-auto pr-1">
@@ -106,8 +106,8 @@ export default function BitacoraCliente({
             <div className="flex justify-between items-start gap-2">
               <div className="flex items-center gap-2 mb-1">
                 <span className="text-sm font-medium">{e.autor_nombre}</span>
-                {e.depto && <span className={`text-[10px] px-2 py-0.5 rounded-full ${DEPTO_COLOR[e.depto]}`}>{DEPTO_LABEL[e.depto]}</span>}
-                <span className="text-[10px] text-gray-600">
+                {e.depto && <span className={`text-[11px] px-2 py-0.5 rounded-full ${DEPTO_COLOR[e.depto]}`}>{DEPTO_LABEL[e.depto]}</span>}
+                <span className="text-[11px] text-gray-600">
                   {montado ? formatDistanceToNow(new Date(e.created_at), { addSuffix: true, locale: es }) : ""}
                 </span>
               </div>
@@ -115,7 +115,7 @@ export default function BitacoraCliente({
                 <button
                   onClick={() => eliminar(e.id)}
                   disabled={eliminandoId === e.id}
-                  className="text-[10px] text-signal-urgent hover:underline shrink-0 disabled:opacity-50"
+                  className="text-[11px] text-signal-urgent hover:underline shrink-0 disabled:opacity-50"
                 >
                   {eliminandoId === e.id ? "Eliminando..." : "Eliminar"}
                 </button>

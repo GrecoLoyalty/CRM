@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
+import { Cormorant_Garamond, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
 /* Las tres fuentes que ya estaban declaradas en tailwind.config.ts pero
    que nunca se cargaban. next/font las auto-hospeda: sin salto de layout
    y sin pedidos a Google en tiempo de ejecución. */
-const display = Space_Grotesk({
+const display = Cormorant_Garamond({
   subsets: ["latin", "latin-ext"],
   weight: ["500", "600", "700"],
   variable: "--font-display",
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#090E19",
+  themeColor: "#161826",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

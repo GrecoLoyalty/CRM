@@ -25,8 +25,8 @@ export default async function RootPage() {
   return (
     <div className="max-w-6xl mx-auto space-y-10">
       <div>
-        <h1 className="text-2xl font-display font-semibold">Panel Root</h1>
-        <p className="text-gray-500 text-sm mt-1">Super-Admin — poder de veto, auditoría forense y metas globales.</p>
+        <h1 className="text-4xl font-semibold">Accesos y metas</h1>
+        <p className="text-gray-400 mt-1 max-w-3xl">Quién entra, qué puede hacer, la meta del mes y el registro de cambios.</p>
       </div>
 
       <PanelMetas metaActual={metaActual} />

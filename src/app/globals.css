@@ -39,18 +39,18 @@
    ============================================================ */
 @layer base {
   html {
+    color-scheme: dark; /* calendarios, listas y barras nativas en oscuro */
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
     @apply bg-base-900 text-gray-100 font-body antialiased;
-    /* Halo azul muy tenue arriba: da profundidad sin ensuciar la lectura */
-    background-image: radial-gradient(
-      900px 380px at 50% -12%,
-      rgba(47, 139, 255, 0.09),
-      transparent 70%
-    );
-    background-repeat: no-repeat;
+    /* Retícula del manual de marca, muy tenue, y una luz cálida arriba */
+    background-image: radial-gradient(1100px 460px at 70% -10%, rgba(195, 162, 90, 0.1), transparent 70%),
+      radial-gradient(900px 600px at -10% 100%, rgba(74, 78, 105, 0.35), transparent 70%),
+      linear-gradient(rgba(241, 239, 234, 0.022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(241, 239, 234, 0.022) 1px, transparent 1px);
+    background-size: auto, auto, 44px 44px, 44px 44px;
     background-attachment: fixed;
   }
 
@@ -61,6 +61,25 @@
   }
   h1 {
     @apply text-gray-50;
+  }
+
+  /* Cormorant tiene minúsculas pequeñas: se ajusta para que un título se
+     lea del tamaño que dice, con números alineados en las cifras. */
+  .font-display,
+  h1,
+  h2,
+  h3 {
+    font-size-adjust: 0.46;
+    font-variant-numeric: lining-nums;
+  }
+  /* En textos chicos la serif pierde lectura: ahí manda la tipografía de texto. */
+  .font-display.text-xs,
+  .font-display.text-sm,
+  h2.text-xs,
+  h2.text-sm,
+  h3.text-sm {
+    font-family: var(--font-body), Inter, sans-serif;
+    font-size-adjust: none;
   }
 
   ::selection {
@@ -76,7 +95,7 @@
   /* Barras de scroll discretas, acordes al tema */
   * {
     scrollbar-width: thin;
-    scrollbar-color: #253150 transparent;
+    scrollbar-color: #4a4e69 transparent;
   }
   ::-webkit-scrollbar {
     width: 10px;
@@ -102,11 +121,46 @@
   /* .card se usa en ~270 lugares: mantiene el mismo box model,
      suma profundidad, brillo superior y borde reactivo al hover. */
   .card {
-    @apply relative bg-base-800 border border-base-600 rounded-xl shadow-card
+    @apply relative bg-base-800 border border-base-600/80 rounded-2xl shadow-card
            bg-sheen-top transition-[border-color,box-shadow] duration-200;
   }
   .card:hover {
     @apply border-base-500;
+  }
+  /* Luz dorada que sigue al cursor (posición en --x/--y, ver LuzCursor) */
+  @media (hover: hover) and (pointer: fine) {
+    .card::after,
+    .card-neon::after {
+      content: "";
+      @apply pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300;
+      border-radius: inherit;
+      background: radial-gradient(340px circle at var(--x, 50%) var(--y, 0%), rgba(220, 196, 138, 0.09), transparent 65%);
+    }
+    .card:hover::after,
+    .card-neon:hover::after {
+      @apply opacity-100;
+    }
+  }
+
+  /* ---------- Cristal: solo para navegación y avisos, nunca para contenido ---------- */
+  .cristal {
+    background: linear-gradient(180deg, rgba(74, 78, 105, 0.34), rgba(31, 34, 51, 0.58));
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid rgba(241, 239, 234, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 40px -18px rgba(0, 0, 0, 0.75);
+  }
+  /* Quien pide menos transparencia, o usa un navegador sin desenfoque, ve fondo sólido */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .cristal {
+      @apply bg-base-800;
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .cristal {
+      @apply bg-base-800;
+      backdrop-filter: none;
+    }
   }
 
   /* Tarjeta con borde neón permanente: para lo que debe destacar */
@@ -135,32 +189,42 @@
 
   /* ---------- Banners flotantes redondeados ---------- */
   .banner-float {
-    @apply relative mx-3 md:mx-4 mt-3 rounded-2xl border px-4 py-3
-           shadow-float backdrop-blur-sm animate-slide-down;
+    @apply relative mx-3 md:mx-6 mt-3 rounded-2xl border px-4 py-3 animate-slide-down;
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 14px 36px -20px rgba(0, 0, 0, 0.8);
   }
   .banner-informativo {
-    @apply bg-signal-info/10 border-signal-info/35 text-signal-info shadow-glow-info;
+    @apply bg-signal-info/10 border-signal-info/35 text-signal-info;
   }
   .banner-importante {
-    @apply bg-signal-warn/10 border-signal-warn/35 text-signal-warn shadow-glow-warn;
+    @apply bg-signal-warn/10 border-signal-warn/35 text-signal-warn;
   }
   .banner-urgente {
-    @apply bg-signal-urgent/10 border-signal-urgent/40 text-signal-urgent shadow-glow-urgent;
+    @apply bg-signal-urgent/10 border-signal-urgent/40 text-signal-urgent;
   }
 
   /* ---------- Botones ---------- */
+  .btn-primary,
+  .btn-secondary,
+  .btn-icon {
+    transition: background-color 200ms, border-color 200ms, color 200ms, transform 120ms;
+  }
+  .btn-primary:active:not(:disabled),
+  .btn-secondary:active:not(:disabled),
+  .btn-icon:active {
+    transform: scale(0.97);
+  }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 cursor-pointer
+    @apply inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap
            bg-accent hover:bg-accent-soft active:bg-accent
-           text-base-950 font-semibold px-4 py-2 rounded-lg
-           shadow-glow-accent
-           transition-[background-color,box-shadow,opacity] duration-200
+           text-base-950 font-semibold px-4 py-2 rounded-xl
            disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 cursor-pointer
-           bg-base-700 hover:bg-base-600 text-gray-100 px-4 py-2 rounded-lg
+    @apply inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap
+           bg-base-700 hover:bg-base-600 text-gray-100 px-4 py-2 rounded-xl
            border border-base-600 hover:border-base-500
            transition-colors duration-200
            disabled:opacity-40 disabled:cursor-not-allowed;
@@ -168,7 +232,7 @@
 
   /* Botón fantasma, para acciones terciarias */
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 cursor-pointer
+    @apply inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap
            text-gray-400 hover:text-gray-100 hover:bg-base-700
            px-3 py-2 rounded-lg transition-colors duration-200
            disabled:opacity-40 disabled:cursor-not-allowed;
@@ -176,7 +240,7 @@
 
   /* Acción destructiva */
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 cursor-pointer
+    @apply inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap
            bg-signal-urgent/12 hover:bg-signal-urgent/22
            text-signal-urgent font-medium px-4 py-2 rounded-lg
            border border-signal-urgent/35 hover:border-signal-urgent/60
@@ -194,23 +258,23 @@
 
   /* ---------- Formularios ---------- */
   .input-field {
-    @apply w-full bg-base-900/80 border border-base-600 rounded-lg px-3 py-2 text-sm
+    @apply w-full bg-base-900/80 border border-base-600 rounded-xl px-3 py-2.5 text-sm
            text-gray-100 placeholder:text-gray-600
            transition-[border-color,box-shadow] duration-200
            hover:border-base-500
-           focus:outline-none focus:border-accent/60 focus:shadow-glow-accent
-           focus:ring-0
+           focus:outline-none focus:border-accent/60 
+           focus:ring-2 focus:ring-accent/25
            disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .label-field {
-    @apply block text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 mb-1.5;
+    @apply block text-sm text-gray-300 mb-1.5;
   }
 
   /* ---------- Etiquetas de estado ---------- */
   .badge {
     @apply inline-flex items-center gap-1.5 rounded-full border
-           px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide
+           px-2.5 py-0.5 text-xs font-semibold
            whitespace-nowrap;
   }
   .badge-neutral {
@@ -245,7 +309,7 @@
     @apply font-display text-3xl md:text-4xl font-bold text-gray-50 tabular-nums tracking-tight;
   }
   .kpi-etiqueta {
-    @apply text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500;
+    @apply text-xs font-medium text-gray-500;
   }
 
   /* ---------- Tablas ---------- */
@@ -254,7 +318,7 @@
   }
   .tabla thead th {
     @apply sticky top-0 z-10 bg-base-850/95 backdrop-blur-sm
-           text-left text-[11px] font-semibold uppercase tracking-[0.08em]
+           text-left text-xs font-semibold
            text-gray-500 px-3 py-2.5 border-b border-base-600;
   }
   .tabla tbody td {
@@ -269,7 +333,7 @@
 
   /* ---------- Separador con etiqueta ---------- */
   .divisor {
-    @apply flex items-center gap-3 text-[11px] uppercase tracking-[0.08em] text-gray-600;
+    @apply flex items-center gap-3 text-xs text-gray-600;
   }
   .divisor::before,
   .divisor::after {
@@ -297,6 +361,11 @@
    UTILIDADES
    ============================================================ */
 @layer utilities {
+  /* Cifras en la serif de marca: alineadas y del mismo ancho */
+  .font-display.tabular-nums {
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
   /* Línea neón de 1px en el borde superior de un contenedor */
   .filo-neon::before {
     content: "";

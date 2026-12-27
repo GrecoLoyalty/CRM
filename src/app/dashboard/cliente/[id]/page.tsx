@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import BitacoraCliente from "@/components/cliente/BitacoraCliente";
+import BotonChatCliente from "@/components/cliente/BotonChatCliente";
 import BotonVolver from "@/components/cliente/BotonVolver";
 import EliminarClienteBoton from "@/components/cliente/EliminarClienteBoton";
 import ControlEtapaCliente from "@/components/cliente/ControlEtapaCliente";
@@ -9,7 +10,8 @@ import MaterialesCliente from "@/components/cliente/MaterialesCliente";
 import BotonExportarPDF from "@/components/cliente/BotonExportarPDF";
 import EditarInfoCliente from "@/components/cliente/EditarInfoCliente";
 import Link from "next/link";
-import { ESTADO_COLOR, type EstadoCliente } from "@/lib/types";
+import ResponsableTarea from "@/components/cliente/ResponsableTarea";
+import { DEPTO_LABEL, ESTADO_COLOR, ESTADO_LABEL, type Depto, type EstadoCliente } from "@/lib/types";
 
 export default async function PerfilClientePage({ params }: { params: { id: string } }) {
   const supabase = createClient();
@@ -43,7 +45,7 @@ export default async function PerfilClientePage({ params }: { params: { id: stri
 
   const { data: tareas } = await supabase
     .from("tareas")
-    .select("id, depto, titulo, estado, link_entregable, updated_at, asignado_a, perfiles(nombre_completo)")
+    .select("id, depto, titulo, estado, link_entregable, updated_at, asignado_a, perfiles!asignado_a(nombre_completo)")
     .eq("cliente_id", cliente.id)
     .order("created_at", { ascending: true });
 
@@ -82,11 +84,14 @@ export default async function PerfilClientePage({ params }: { params: { id: stri
   // necesitamos los vendedores y analistas activos.
   let vendedores: { id: string; nombre_completo: string }[] = [];
   let analistas: { id: string; nombre_completo: string }[] = [];
+  let activos: { id: string; nombre_completo: string }[] = [];
   if (esRootOCeo) {
-    const [{ data: vendedoresData }, { data: analistasData }] = await Promise.all([
+    const [{ data: vendedoresData }, { data: analistasData }, { data: activosData }] = await Promise.all([
       supabase.from("perfiles").select("id, nombre_completo").eq("role", "vendedor").eq("activo", true).order("nombre_completo"),
       supabase.from("perfiles").select("id, nombre_completo").eq("role", "analista").eq("activo", true).order("nombre_completo"),
+      supabase.from("perfiles").select("id, nombre_completo").eq("activo", true).order("nombre_completo"),
     ]);
+    activos = activosData || [];
     vendedores = vendedoresData || [];
     analistas = analistasData || [];
   }
@@ -104,19 +109,20 @@ export default async function PerfilClientePage({ params }: { params: { id: stri
     (equipoRaw || []).some((e: any) => e.perfil_id === user!.id);
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto space-y-6">
       <div>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <BotonVolver />
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <BotonChatCliente clienteId={cliente.id} />
             <BotonExportarPDF clienteId={cliente.id} />
             {miPerfil?.role === "root" && <EliminarClienteBoton clienteId={cliente.id} nombreEmpresa={cliente.nombre_empresa} />}
           </div>
         </div>
         <div className="flex items-center gap-3 mt-2">
-          <h1 className="text-2xl font-display font-semibold">{cliente.nombre_empresa}</h1>
-          <span className={`text-xs px-2 py-0.5 rounded-full ${ESTADO_COLOR[cliente.estado as keyof typeof ESTADO_COLOR]}`}>
-            {cliente.estado}
+          <h1 className="text-4xl font-semibold">{cliente.nombre_empresa}</h1>
+          <span className={`text-sm px-3 py-1 rounded-lg ${ESTADO_COLOR[cliente.estado as keyof typeof ESTADO_COLOR]}`}>
+            {ESTADO_LABEL[cliente.estado as EstadoCliente]}
           </span>
         </div>
         <p className="text-gray-500 text-sm mt-1">
@@ -125,7 +131,18 @@ export default async function PerfilClientePage({ params }: { params: { id: stri
         <p className="text-xs text-gray-600 mt-1 font-mono">{cliente.cliente_codigo}</p>
       </div>
 
-      {esRootOCeo && (
+      {cliente.estado === "PROSPECTO" && (
+        <section className="card p-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-gray-300">Todavía es prospecto. Su seguimiento se lleva en Prospección.</p>
+          {(esRootOCeo || miPerfil?.role === "vendedor") && (
+            <Link href={`/dashboard/ventas?p=${cliente.id}`} className="btn-primary">
+              Dar seguimiento
+            </Link>
+          )}
+        </section>
+      )}
+
+      {esRootOCeo && cliente.estado !== "PROSPECTO" && (
         <section className="card p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h2 className="font-display font-semibold text-sm">Portal del cliente</h2>
@@ -175,7 +192,7 @@ export default async function PerfilClientePage({ params }: { params: { id: stri
 
       {/* Lo que dijo Ventas */}
       <section className="card p-5">
-        <h2 className="font-display font-semibold text-sm text-gray-400 uppercase tracking-wide mb-2">① Necesidad detectada (Ventas)</h2>
+        <h2 className="font-display font-semibold text-xl mb-2">Lo que averiguó Ventas</h2>
         <p className="text-sm">{cliente.necesidad_detectada}</p>
         {cliente.presupuesto_estimado && (
           <p className="text-xs text-gray-500 mt-2">Presupuesto estimado: <span className="capitalize">{cliente.presupuesto_estimado}</span></p>
@@ -184,7 +201,7 @@ export default async function PerfilClientePage({ params }: { params: { id: stri
 
       {/* El Briefing de Análisis */}
       <section className="card p-5">
-        <h2 className="font-display font-semibold text-sm text-gray-400 uppercase tracking-wide mb-2">② Briefing (Análisis)</h2>
+        <h2 className="font-display font-semibold text-xl mb-2">Brief de Análisis</h2>
         {cliente.briefing_texto ? (
           <>
             <p className="text-sm whitespace-pre-wrap">{cliente.briefing_texto}</p>
@@ -199,35 +216,38 @@ export default async function PerfilClientePage({ params }: { params: { id: stri
             </div>
           </>
         ) : (
-          <p className="text-sm text-gray-500">Aún no hay briefing — el cliente sigue en Análisis.</p>
+          <p className="text-sm text-gray-500">{cliente.estado === "PROSPECTO" ? "Se hace cuando la venta esté cerrada." : "Análisis todavía no lo escribe."}</p>
         )}
       </section>
 
       {/* Notas internas / datos extra — visibles para todo el equipo con acceso, editables solo por Root/CEO arriba */}
       {cliente.notas_internas && (
         <section className="card p-5">
-          <h2 className="font-display font-semibold text-sm text-gray-400 uppercase tracking-wide mb-2">Notas internas</h2>
+          <h2 className="font-display font-semibold text-xl mb-2">Notas internas</h2>
           <p className="text-sm whitespace-pre-wrap">{cliente.notas_internas}</p>
         </section>
       )}
 
       {/* Tareas y entregables por depto */}
       {tareas && tareas.length > 0 && (
-        <section className="card p-5">
-          <h2 className="font-display font-semibold text-sm text-gray-400 uppercase tracking-wide mb-3">③ Tareas y entregables</h2>
+        <section id="tareas" className="card p-5 scroll-mt-24">
+          <h2 className="font-display font-semibold text-xl mb-3">Tareas y entregables</h2>
           <div className="space-y-2">
             {tareas.map((t) => (
-              <div key={t.id} className="flex items-center justify-between text-sm border-b border-base-700 pb-2 last:border-0">
-                <div>
-                  <span className="text-xs text-gray-500 uppercase mr-2">{t.depto}</span>
-                  {t.titulo}
-                  <span className="text-xs text-gray-600 ml-2">({t.estado})</span>
+              <div key={t.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm border-b border-base-600/60 py-3 first:pt-0 last:border-0 last:pb-0">
+                <div className="min-w-0 flex-1 basis-60">
+                  <p className="text-gray-50">{t.titulo}</p>
+                  <p className="text-gray-400">
+                    {DEPTO_LABEL[t.depto as Depto]} · {t.estado.charAt(0) + t.estado.slice(1).toLowerCase().replace("_", " ")}
+                    {!esRootOCeo && ` · ${(t as any).perfiles?.nombre_completo || "sin responsable"}`}
+                  </p>
                 </div>
                 {t.link_entregable && (
-                  <a href={t.link_entregable} target="_blank" className="text-xs text-accent-soft underline shrink-0">
+                  <a href={t.link_entregable} target="_blank" rel="noopener noreferrer" className="text-accent-soft underline shrink-0">
                     Ver entregable
                   </a>
                 )}
+                {esRootOCeo && <ResponsableTarea tareaId={t.id} asignadoA={t.asignado_a} personas={activos} />}
               </div>
             ))}
           </div>

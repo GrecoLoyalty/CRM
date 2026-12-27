@@ -226,8 +226,42 @@ export interface Cliente {
   form_profundidad_token: string | null;
   fecha_entrega_estimada: string | null;
   notas_internas: string | null;
+  seguimiento: Seguimiento;
+  prioridad: "alta" | "media" | "baja";
+  zona: string | null;
+  direccion: string | null;
+  origen_base: string | null;
+  proximo_contacto: string | null;
+  ultimo_contacto_at: string | null;
+  intentos: number;
   created_at: string;
   updated_at: string;
+}
+
+// Semáforo de prospección (columna clientes.seguimiento)
+export type Seguimiento =
+  | "pendiente"
+  | "no_contesto"
+  | "contesto"
+  | "en_proceso"
+  | "ganado"
+  | "no_interesado"
+  | "ya_no_contesto";
+
+// Lo que todo el equipo puede ver de cada cliente (fn_resumen_clientes)
+export interface ResumenCliente {
+  id: string;
+  nombre_empresa: string;
+  estado: EstadoCliente;
+  ruta_visual: boolean;
+  ruta_software: boolean;
+  fecha_entrega_estimada: string | null;
+  tiene_briefing: boolean;
+  vendedor: string | null;
+  analista: string | null;
+  fecha_cierre: string | null;
+  updated_at: string;
+  puede_abrir: boolean;
 }
 
 export type RespuestaTarea = "sin_responder" | "visto" | "confirmado" | "en_proceso" | "finalizado";
@@ -276,6 +310,19 @@ export interface Tarea {
   origen: "automatico" | "manual";
   created_at: string;
 }
+
+export const ESTADO_LABEL: Record<EstadoCliente, string> = {
+  PROSPECTO: "Prospección",
+  TRANSFERIDO: "Análisis · nuevo",
+  EN_ANALISIS: "Análisis",
+  EN_PRODUCCION: "Producción",
+  EN_SUPERVISION: "Supervisión",
+  ENTREGADO: "Entregado",
+  HISTORICO: "Histórico",
+};
+
+// Una tarea en cualquiera de estos estados ya terminó para quien la hizo.
+export const TAREA_TERMINADA = "(GRABADO,EDICION_LISTA,PUBLICADO,COMPLETADA)";
 
 export const ESTADO_COLOR: Record<EstadoCliente, string> = {
   PROSPECTO: "bg-signal-info/20 text-signal-info",

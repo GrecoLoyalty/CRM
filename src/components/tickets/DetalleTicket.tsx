@@ -110,13 +110,13 @@ export default function DetalleTicket({
 
         {destinatarios.length > 0 && (
           <div className="mt-4">
-            <p className="text-xs uppercase tracking-wide text-gray-500 mb-1">Dirigido a</p>
+            <p className="text-xs text-gray-500 mb-1">Dirigido a</p>
             <p className="text-sm text-gray-300">{destinatarios.map((d) => d.perfiles?.nombre_completo).join(", ")}</p>
           </div>
         )}
 
         <div className="mt-4 pt-4 border-t border-base-600">
-          <p className="text-xs uppercase tracking-wide text-gray-500 mb-1">Trabajando en esto</p>
+          <p className="text-xs text-gray-500 mb-1">Trabajando en esto</p>
           <p className="text-sm text-gray-300">{ticket.asignado?.nombre_completo || "— nadie lo ha tomado todavía —"}</p>
         </div>
 
@@ -159,7 +159,7 @@ export default function DetalleTicket({
       </div>
 
       <div className="card p-5">
-        <h2 className="font-display font-semibold mb-3">Comentarios</h2>
+        <h2 className="font-display text-xl font-semibold mb-3">Comentarios</h2>
         <div className="space-y-3 mb-4 max-h-80 overflow-y-auto">
           {comentarios.length === 0 && <p className="text-sm text-gray-500">Aún no hay comentarios.</p>}
           {comentarios.map((c) => (

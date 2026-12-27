@@ -12,7 +12,7 @@ export default async function TareasManualesPage() {
     supabase
       .from("clientes")
       .select("id, nombre_empresa")
-      .neq("estado", "HISTORICO")
+      .not("estado", "in", "(PROSPECTO,HISTORICO)")
       .order("nombre_empresa"),
     supabase
       .from("tareas")
@@ -38,8 +38,8 @@ export default async function TareasManualesPage() {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-display font-semibold">Asignar tarea</h1>
-        <p className="text-gray-500 text-sm mt-1">
+        <h1 className="text-4xl font-semibold">Asignar tarea</h1>
+        <p className="text-gray-400 mt-1 max-w-3xl">
           Crea una tarea directa para cualquier persona activa: puede ser interna (sin cliente) o relacionada a un
           cliente puntual, sin depender del flujo automático de briefing/producción.
         </p>
@@ -52,7 +52,7 @@ export default async function TareasManualesPage() {
       />
 
       <div className="card p-5">
-        <h2 className="font-display font-semibold mb-3">Últimas tareas asignadas manualmente</h2>
+        <h2 className="font-display text-xl font-semibold mb-3">Últimas tareas asignadas manualmente</h2>
         {(tareasManuales || []).length === 0 && <p className="text-sm text-gray-500">Aún no has asignado ninguna tarea directa.</p>}
         <SeguimientoTareasManuales tareas={(tareasManuales || []) as any} />
       </div>

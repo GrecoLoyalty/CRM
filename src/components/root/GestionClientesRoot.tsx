@@ -164,7 +164,8 @@ function TarjetaCliente({
     setError(null);
     startTransition(async () => {
       try {
-        await cambiarEtapaCliente(cliente.id, destino);
+        const r = await cambiarEtapaCliente(cliente.id, destino);
+        if (r.error) setError(r.error);
       } catch (e: any) {
         setError(e.message || "No se pudo actualizar la etapa.");
       }

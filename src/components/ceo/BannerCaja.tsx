@@ -62,7 +62,7 @@ export default function BannerCaja({ movimientosRecientes, soloLectura = false }
 
   return (
     <div className="card p-5">
-      <h2 className="font-display font-semibold mb-1">{soloLectura ? "Movimientos recientes" : "Registrar ingreso / egreso"}</h2>
+      <h2 className="font-display text-xl font-semibold mb-1">{soloLectura ? "Movimientos recientes" : "Registrar ingreso / egreso"}</h2>
       {!soloLectura && (
         <p className="text-sm text-gray-500 mb-4">
           Cada movimiento que captures aquí alimenta la gráfica de Ventas (si es un ingreso de categoría &quot;Venta&quot;)
@@ -140,7 +140,7 @@ export default function BannerCaja({ movimientosRecientes, soloLectura = false }
 
       {movimientosRecientes.length > 0 && (
         <div className={`${soloLectura ? "mt-3" : "mt-5 border-t border-base-600 pt-4"}`}>
-          {!soloLectura && <p className="text-xs uppercase tracking-wide text-gray-500 mb-2">Últimos movimientos</p>}
+          {!soloLectura && <p className="text-xs text-gray-500 mb-2">Últimos movimientos</p>}
           <div className="space-y-1.5 max-h-56 overflow-y-auto">
             {movimientosRecientes.map((m) => (
               <div key={m.id} className="flex items-center justify-between text-sm bg-base-900 border border-base-600 rounded-lg px-3 py-2">

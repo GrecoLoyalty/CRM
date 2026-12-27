@@ -203,8 +203,8 @@ export default function CalendarioCompartido({
                       <button
                         key={e.id}
                         onClick={() => setEventoSeleccionado(e)}
-                        className="w-full text-left text-[10px] sm:text-xs px-1.5 py-0.5 rounded truncate text-white font-medium"
-                        style={{ backgroundColor: creador?.color_calendario || "#3AA7A1" }}
+                        className="w-full text-left text-[11px] sm:text-xs px-1.5 py-0.5 rounded truncate text-white font-medium"
+                        style={{ backgroundColor: creador?.color_calendario || "#C3A25A" }}
                         title={e.titulo}
                       >
                         {e.todo_el_dia ? "" : format(new Date(e.fecha_inicio), "HH:mm") + " "}
@@ -212,14 +212,14 @@ export default function CalendarioCompartido({
                       </button>
                     );
                   })}
-                  {eventosDia.length > 3 && <p className="text-[10px] text-gray-500 px-1">+{eventosDia.length - 3} más</p>}
+                  {eventosDia.length > 3 && <p className="text-[11px] text-gray-500 px-1">+{eventosDia.length - 3} más</p>}
                 </div>
                 {disponibilidadDia.length > 0 && <div className="mt-2 border-t border-green-400/20 pt-1 space-y-1">
-                  <p className="text-[9px] uppercase tracking-wide text-green-400">Libres</p>
-                  {disponibilidadDia.slice(0, 3).map((bloque) => <div key={bloque.id} className="rounded bg-green-500/10 px-1 py-0.5 text-[9px] text-green-300 truncate" title={`${perfilesPorId.get(bloque.perfil_id)?.nombre_completo || "Miembro"}: ${format(new Date(bloque.fecha_inicio), "HH:mm")} - ${format(new Date(bloque.fecha_fin), "HH:mm")}`}>
+                  <p className="text-[11px] text-green-400">Libres</p>
+                  {disponibilidadDia.slice(0, 3).map((bloque) => <div key={bloque.id} className="rounded bg-green-500/10 px-1 py-0.5 text-[11px] text-green-300 truncate" title={`${perfilesPorId.get(bloque.perfil_id)?.nombre_completo || "Miembro"}: ${format(new Date(bloque.fecha_inicio), "HH:mm")} - ${format(new Date(bloque.fecha_fin), "HH:mm")}`}>
                     {perfilesPorId.get(bloque.perfil_id)?.nombre_completo || "Miembro"} · {format(new Date(bloque.fecha_inicio), "HH:mm")} - {format(new Date(bloque.fecha_fin), "HH:mm")}
                   </div>)}
-                  {disponibilidadDia.length > 3 && <p className="text-[9px] text-green-500">+{disponibilidadDia.length - 3} disponibles</p>}
+                  {disponibilidadDia.length > 3 && <p className="text-[11px] text-green-500">+{disponibilidadDia.length - 3} disponibles</p>}
                 </div>}
               </div>
             );
@@ -241,7 +241,7 @@ export default function CalendarioCompartido({
                   onClick={() => setEventoSeleccionado(evento)}
                   className="flex w-full items-start gap-4 border-b border-base-700 px-2 py-4 text-left last:border-b-0 hover:bg-base-800/60 transition-colors"
                 >
-                  <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: creador?.color_calendario || "#3AA7A1" }} />
+                  <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: creador?.color_calendario || "#C3A25A" }} />
                   <span className="w-36 shrink-0 text-sm text-gray-400">
                     {evento.todo_el_dia
                       ? format(new Date(evento.fecha_inicio), "EEE d MMM", { locale: es })
@@ -263,7 +263,7 @@ export default function CalendarioCompartido({
       <div className="flex flex-wrap gap-3">
         {perfiles.map((p) => (
           <div key={p.id} className="flex items-center gap-1.5 text-xs text-gray-400">
-            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: p.color_calendario || "#3AA7A1" }} />
+            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: p.color_calendario || "#C3A25A" }} />
             {p.nombre_completo}
           </div>
         ))}

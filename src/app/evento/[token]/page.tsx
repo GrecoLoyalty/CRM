@@ -39,8 +39,8 @@ export default async function InvitacionEventoPage({ params }: { params: { token
 
         <div className="card p-6">
           <div className="flex items-center gap-2 mb-1">
-            <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: evento.organizador?.color_calendario || "#3AA7A1" }} />
-            <p className="text-xs uppercase tracking-wide text-gray-500">Te invitaron a un evento</p>
+            <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: evento.organizador?.color_calendario || "#C3A25A" }} />
+            <p className="text-xs text-gray-500">Te invitaron a un evento</p>
           </div>
           <h1 className="text-2xl font-display font-semibold mt-1">{evento.titulo}</h1>
 
@@ -54,18 +54,18 @@ export default async function InvitacionEventoPage({ params }: { params: { token
 
           {evento.descripcion && (
             <div className="mt-4">
-              <p className="text-xs uppercase tracking-wide text-gray-500 mb-1">Acerca de este evento</p>
+              <p className="text-xs text-gray-500 mb-1">Acerca de este evento</p>
               <p className="text-sm text-gray-300 whitespace-pre-wrap">{evento.descripcion}</p>
             </div>
           )}
 
           {invitados.length > 0 && (
             <div className="mt-5 border-t border-base-600 pt-4">
-              <p className="text-xs uppercase tracking-wide text-gray-500 mb-2">Invitados ({invitados.length})</p>
+              <p className="text-xs text-gray-500 mb-2">Invitados ({invitados.length})</p>
               <ul className="space-y-1.5">
                 {invitados.map((inv, i) => (
                   <li key={i} className="flex items-center gap-2 text-sm text-gray-200">
-                    <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: inv.perfiles?.color_calendario || "#3AA7A1" }} />
+                    <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: inv.perfiles?.color_calendario || "#C3A25A" }} />
                     {inv.perfiles?.nombre_completo || "—"}
                   </li>
                 ))}

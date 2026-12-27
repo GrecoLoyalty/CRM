@@ -3,22 +3,27 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { enviarAvisosDelFlujo } from "@/lib/notificaciones";
 
 // Mueve a un cliente entre etapas/departamentos: "avanzar", "retroceder" o
 // "mantener" (mantener no llama a esto — el botón simplemente no hace nada).
 // La validación de permisos (Root/CEO libre; encargados solo un paso) vive
 // en la función de base de datos fn_cambiar_estado_cliente.
-export async function cambiarEtapaCliente(clienteId: string, nuevoEstado: string, comentario?: string) {
+export async function cambiarEtapaCliente(clienteId: string, nuevoEstado: string, comentario?: string): Promise<{ error: string | null }> {
   const supabase = createClient();
+  const inicio = new Date();
   const { error } = await supabase.rpc("fn_cambiar_estado_cliente", {
     p_cliente_id: clienteId,
     p_nuevo_estado: nuevoEstado,
     p_comentario: comentario || null,
   });
-  if (error) throw new Error(error.message);
+  if (error) return { error: error.message.replace(/^[A-Z_]+: /, "") };
+  await enviarAvisosDelFlujo(clienteId, inicio);
   revalidatePath(`/dashboard/cliente/${clienteId}`);
+  revalidatePath("/dashboard/clientes");
   revalidatePath("/dashboard/ceo");
   revalidatePath("/dashboard/root/clientes");
+  return { error: null };
 }
 
 // Root/CEO define o cambia quién es el vendedor y/o el analista responsable

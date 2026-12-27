@@ -44,8 +44,8 @@ export default async function PreventasPage() {
   return (
     <div className="max-w-6xl mx-auto space-y-8">
       <div>
-        <h1 className="text-2xl font-display font-semibold">Preventas</h1>
-        <p className="text-gray-500 text-sm mt-1">
+        <h1 className="text-4xl font-semibold">Preventas</h1>
+        <p className="text-gray-400 mt-1 max-w-3xl">
           División de venta de productos: alta de clientes, anticipos y seguimiento por ticket.
         </p>
       </div>

@@ -29,8 +29,11 @@ export default function CadenaEsteticaTarea({
     if (!siguienteAccion) return;
     setEnviando(true);
     try {
-      await actualizarEstadoTarea(tarea.id, siguienteAccion.estado as any, link, "/dashboard/estetica");
+      await actualizarEstadoTarea(tarea.id, siguienteAccion.estado as any, link, `/dashboard/${depto}`);
       setMostrarInput(false);
+      router.refresh();
+    } catch (e: any) {
+      setError(e.message || "No se pudo guardar el avance.");
     } finally {
       setEnviando(false);
     }

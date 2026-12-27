@@ -3,7 +3,7 @@ import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { createClient } from "@/lib/supabase/server";
 import TareaManualCard from "@/components/tareas/TareaManualCard";
-import { DEPTO_LABEL, type Depto } from "@/lib/types";
+import { DEPTO_LABEL, TAREA_TERMINADA, type Depto } from "@/lib/types";
 
 const RUTA_DEPTO: Record<string, string> = {
   estetica: "/dashboard/estetica",
@@ -30,7 +30,7 @@ export default async function MisTareasPage() {
       .select("id, titulo, depto, estado, fecha_pactada_entrega, cliente:clientes(id, nombre_empresa)")
       .eq("asignado_a", user!.id)
       .neq("origen", "manual")
-      .not("estado", "in", "(PUBLICADO,COMPLETADA)")
+      .not("estado", "in", TAREA_TERMINADA)
       .order("fecha_pactada_entrega", { ascending: true, nullsFirst: false }),
   ]);
 
@@ -40,8 +40,8 @@ export default async function MisTareasPage() {
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-display font-semibold">Mis tareas</h1>
-        <p className="text-gray-500 text-sm mt-1">
+        <h1 className="text-4xl font-semibold">Mis tareas</h1>
+        <p className="text-gray-400 mt-1 max-w-3xl">
           Todo tu trabajo en un solo lugar: lo que te asignaron directamente y lo que te toca dentro del flujo de
           cada cliente. Marca tu avance — quien te asignó la tarea ve cada cambio.
         </p>
@@ -53,7 +53,7 @@ export default async function MisTareasPage() {
 
       {hayFlujo && (
         <section className="space-y-3">
-          <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-gray-500">Del flujo de producción</h2>
+          <h2 className="font-display text-xl font-semibold">Del flujo de producción</h2>
           {(delFlujo || []).map((t: any) => {
             const ruta = RUTA_DEPTO[t.depto];
             return (
@@ -87,7 +87,7 @@ export default async function MisTareasPage() {
 
       {hayManuales && (
         <section className="space-y-3">
-          {hayFlujo && <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-gray-500">Asignadas directamente</h2>}
+          {hayFlujo && <h2 className="font-display text-xl font-semibold">Asignadas directamente</h2>}
           {(tareas || []).map((t: any) => (
             <TareaManualCard key={t.id} tarea={t} />
           ))}

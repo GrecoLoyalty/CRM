@@ -18,7 +18,7 @@ export default function GraficaLinea({
   alturaViewBox?: number;
 }) {
   const svgRef = useRef<SVGSVGElement>(null);
-  const ANCHO = 640;
+  const ANCHO = 420;
   const ALTO = alturaViewBox;
 
   useEffect(() => {
@@ -32,7 +32,7 @@ export default function GraficaLinea({
         .attr("x", ANCHO / 2)
         .attr("y", ALTO / 2)
         .attr("text-anchor", "middle")
-        .attr("fill", "#6B7280")
+        .attr("fill", "#9A9EAF")
         .attr("font-size", 13)
         .text("Todavía no hay movimientos registrados.");
       return;
@@ -57,7 +57,7 @@ export default function GraficaLinea({
       .domain([minValor - Math.abs(minValor) * 0.1 - 1, maxValor * 1.15 + 1])
       .range([altoInterno, 0]);
 
-    const colorLinea = maxValor >= 0 ? "#3AA7A1" : "#EF4444";
+    const colorLinea = maxValor >= 0 ? "#C3A25A" : "#F0776B";
 
     // Línea del cero, para dejar claro cuándo la caja está en negativo.
     g.append("line")
@@ -65,7 +65,7 @@ export default function GraficaLinea({
       .attr("x2", anchoInterno)
       .attr("y1", y(0))
       .attr("y2", y(0))
-      .attr("stroke", "#232B3F")
+      .attr("stroke", "#3B4060")
       .attr("stroke-width", 1)
       .attr("stroke-dasharray", "3,3");
 
@@ -109,7 +109,7 @@ export default function GraficaLinea({
       .attr("cx", (d) => x(d.etiqueta) || 0)
       .attr("cy", (d) => y(d.valor))
       .attr("r", 3.5)
-      .attr("fill", "#0B0E14")
+      .attr("fill", "#161826")
       .attr("stroke", colorLinea)
       .attr("stroke-width", 2);
 
@@ -119,8 +119,8 @@ export default function GraficaLinea({
       .attr("x", x(ultimo.etiqueta) || 0)
       .attr("y", y(ultimo.valor) - 12)
       .attr("text-anchor", "middle")
-      .attr("fill", "#F3F4F6")
-      .attr("font-size", 12)
+      .attr("fill", "#F1EFEA")
+      .attr("font-size", 14)
       .attr("font-weight", 600)
       .text(formatearValor(ultimo.valor));
 
@@ -132,10 +132,10 @@ export default function GraficaLinea({
       .append("text")
       .attr("x", (d) => x(d.etiqueta) || 0)
       .attr("text-anchor", "middle")
-      .attr("fill", "#6B7280")
-      .attr("font-size", 10)
+      .attr("fill", "#9A9EAF")
+      .attr("font-size", 12)
       .text((d) => d.etiqueta);
   }, [datos, formatearValor]);
 
-  return <svg ref={svgRef} viewBox={`0 0 ${ANCHO} ${ALTO}`} preserveAspectRatio="xMidYMid meet" className="w-full" style={{ height: ALTO }} />;
+  return <svg ref={svgRef} viewBox={`0 0 ${ANCHO} ${ALTO}`} preserveAspectRatio="xMidYMid meet" className="w-full h-auto" style={{ maxWidth: 640, margin: "0 auto" }} />;
 }

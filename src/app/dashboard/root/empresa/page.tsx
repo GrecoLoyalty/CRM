@@ -16,7 +16,7 @@ export default async function EmpresaPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <header>
-        <h1 className="font-display text-2xl font-semibold">Empresa y reportes</h1>
+        <h1 className="text-4xl font-semibold">Empresa y reportes</h1>
         <p className="mt-1 text-sm text-gray-500">Perfil de la empresa y lectura financiera basada en los movimientos de caja registrados.</p>
       </header>
       <EmpresaReportes configuracion={configuracion} movimientos={movimientos || []} />

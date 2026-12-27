@@ -72,7 +72,7 @@ export default async function TicketPreventaPage({ params }: { params: { token: 
         <div className="card p-6 sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-xs uppercase tracking-wide text-gray-500">Ticket de preventa</p>
+              <p className="text-xs text-gray-500">Ticket de preventa</p>
               <h1 className="text-2xl font-display font-semibold mt-1">{p.nombre_negocio}</h1>
               <p className="text-sm text-gray-400 mt-1">Hola, {p.nombre_cliente.split(" ")[0]}. Aquí puedes seguir tu pedido.</p>
             </div>
@@ -123,7 +123,7 @@ export default async function TicketPreventaPage({ params }: { params: { token: 
             </div>
           ) : (
             <section className="mt-6 card p-6 border-signal-warn/40" aria-labelledby="pago-heading">
-              <p className="text-xs uppercase tracking-wide text-signal-warn">Pago pendiente</p>
+              <p className="text-xs text-signal-warn">Pago pendiente</p>
               <h2 id="pago-heading" className="text-lg font-display font-semibold mt-1">
                 Anticipo a depositar: {formatoMXN(p.monto_anticipo)}
               </h2>
@@ -152,7 +152,7 @@ export default async function TicketPreventaPage({ params }: { params: { token: 
           <section className="mt-6 card p-6" aria-labelledby="avance-heading">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className="text-xs uppercase tracking-wide text-gray-500">Avance de tu pedido</p>
+                <p className="text-xs text-gray-500">Avance de tu pedido</p>
                 <h2 id="avance-heading" className="text-lg font-display font-semibold mt-1">
                   {ETAPAS_PREVENTA[etapa - 1].label}
                 </h2>
@@ -213,7 +213,7 @@ export default async function TicketPreventaPage({ params }: { params: { token: 
         {/* Novedades */}
         {novedades && novedades.length > 0 && (
           <section className="mt-6 card p-6" aria-labelledby="novedades-heading">
-            <h2 id="novedades-heading" className="text-xs uppercase tracking-wide text-gray-500 mb-3">Novedades</h2>
+            <h2 id="novedades-heading" className="text-xs text-gray-500 mb-3">Novedades</h2>
             <ul className="divide-y divide-base-700">
               {novedades.map((n) => (
                 <li key={n.id} className="py-3 first:pt-0 last:pb-0">
