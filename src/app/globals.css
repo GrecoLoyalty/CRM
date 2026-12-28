@@ -45,6 +45,7 @@
 
   body {
     @apply bg-base-900 text-gray-100 font-body antialiased;
+    overflow-wrap: break-word; /* un enlace largo nunca ensancha la pantalla */
     /* Retícula del manual de marca, muy tenue, y una luz cálida arriba */
     background-image: radial-gradient(1100px 460px at 70% -10%, rgba(195, 162, 90, 0.1), transparent 70%),
       radial-gradient(900px 600px at -10% 100%, rgba(74, 78, 105, 0.35), transparent 70%),

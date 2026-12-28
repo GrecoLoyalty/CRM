@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import Icon from "@/components/ui/Icon";
+import InstalarApp from "@/components/InstalarApp";
 
 export default function LoginForm() {
   const [email, setEmail] = useState("");
@@ -162,6 +163,7 @@ export default function LoginForm() {
           >
             ¿Nuevo en el equipo? Solicita acceso
           </a>
+          <InstalarApp className="mx-auto w-fit" />
           <p className="text-[11px] text-gray-600">Confidencial — Solo uso interno</p>
         </div>
       </div>

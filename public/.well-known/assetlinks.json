@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.gresanova.crm",
+      "sha256_cert_fingerprints": ["9C:DB:AD:50:C9:8A:54:23:59:D3:A9:66:2B:F6:8D:9A:A2:9B:D6:AB:D5:3E:9C:C4:5B:FB:25:CD:F7:F3:09:45"]
+    }
+  }
+]

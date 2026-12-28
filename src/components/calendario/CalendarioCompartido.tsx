@@ -134,7 +134,7 @@ export default function CalendarioCompartido({
 
   return (
     <div className="space-y-4">
-      <div className="flex gap-2 border-b border-base-700 pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-base-700 pb-3">
         <button onClick={() => setVista("general")} className={vista === "general" ? "btn-primary text-sm" : "btn-secondary text-sm"}>Calendario general</button>
         <button onClick={() => setVista("disponibilidad")} className={vista === "disponibilidad" ? "btn-primary text-sm" : "btn-secondary text-sm"}>Mi calendario personal</button>
       </div>

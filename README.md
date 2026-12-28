@@ -197,3 +197,16 @@ Todo el equipo ve el **avance** de todos los clientes (nombre, etapa, entrega y 
 **Flujo.** Venta cerrada → Análisis hace el brief → Producción → Supervisión, cuando terminan *todas* las tareas visuales y de software → Entregado. En cada cambio se avisa al equipo del cliente, y si una tarea se queda sin responsable se avisa a Dirección.
 
 **Para activarlo:** corre `supabase/migrations/0050_flujo_visibilidad_prospeccion.sql` en el SQL Editor, después de la 0049 y antes de publicar.
+
+---
+
+## 10. Instalar el CRM como app
+
+El CRM se instala desde el navegador con el botón **Instalar app** (menú y pantalla de acceso). Queda con su ícono, sin barra de direcciones y recibe avisos. Se actualiza solo cada vez que publicas.
+
+- **Android:** Chrome. **Windows y Mac:** Chrome o Edge.
+- **iPhone:** Safari → Compartir → "Agregar a inicio".
+
+El botón solo aparece en el sitio publicado con `https` (o en `localhost`) y si la app aún no está instalada.
+
+**APK de Android (`com.gresanova.crm`).** Abre `https://crm-gresa.vercel.app` a pantalla completa con el motor de Chrome y muestra los avisos a nombre de GRESANOVA. No contiene claves ni datos. `public/.well-known/assetlinks.json` es lo que le quita la barra de dirección: no lo borres. Si cambia el dominio, hay que generar otro APK. El archivo de firma no se guarda en este repositorio.

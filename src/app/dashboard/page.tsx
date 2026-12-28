@@ -212,8 +212,8 @@ export default async function InicioPage() {
       </div>
 
       {/* El camino completo del cliente, igual para todo el equipo */}
-      <section aria-label="Flujo de trabajo" className="card overflow-x-auto">
-        <ol className="flex min-w-[640px]">
+      <section aria-label="Flujo de trabajo" className="card overflow-hidden">
+        <ol className="grid grid-cols-6 md:flex">
           {flujo.map((e, i) => {
             const contenido = (
               <>
@@ -225,16 +225,24 @@ export default async function InicioPage() {
               </>
             );
             return (
-              <li key={e.id} className="relative flex-1 border-l border-base-600/60 first:border-0">
+              <li
+                key={e.id}
+                className={clsx(
+                  "relative md:flex-1 border-base-600/60 md:border-t-0",
+                  i < 2 ? "col-span-3" : "col-span-2 border-t",
+                  i !== 0 && i !== 2 && "border-l",
+                  i === 2 && "md:border-l"
+                )}
+              >
                 {e.href ? (
-                  <Link href={e.href} className="block p-5 hover:bg-gray-100/[0.04] transition-colors">
+                  <Link href={e.href} className="block h-full p-4 md:p-5 hover:bg-gray-100/[0.04] transition-colors">
                     {contenido}
                   </Link>
                 ) : (
-                  <div className="p-5">{contenido}</div>
+                  <div className="p-4 md:p-5">{contenido}</div>
                 )}
                 {i > 0 && (
-                  <span aria-hidden="true" className="absolute -left-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-base-800 border border-base-600 flex items-center justify-center text-gray-400">
+                  <span aria-hidden="true" className="hidden md:flex absolute -left-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-base-800 border border-base-600 items-center justify-center text-gray-400">
                     <Icon name="chevron" className="w-3 h-3" />
                   </span>
                 )}
@@ -244,7 +252,7 @@ export default async function InicioPage() {
         </ol>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section>
           <h2 className="text-2xl font-semibold mb-3">Lo que sigue</h2>
           {pendientes.length === 0 ? (

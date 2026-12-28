@@ -106,7 +106,7 @@ export default function GuionesPanel({ guiones, marcas }: { guiones: Guion[]; ma
         </div>
       </div>
       {error && <p role="alert" className="text-sm text-signal-urgent">{error}</p>}
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {listado.map((guion) => {
           const marca = marcas.find((m) => m.id === guion.marca_id);
           return <article key={guion.id} className="card p-4 space-y-3">
@@ -163,7 +163,7 @@ function EditorGuion({ guion, marcas, plataformas, guardar, cerrar, error, ocupa
     <form action={guardar} className="marketing-guion-print card w-full max-w-3xl p-5 space-y-4 max-h-[94vh] overflow-y-auto print:max-h-none print:overflow-visible">
       <div className="flex justify-between gap-3"><h3 className="font-display text-lg font-semibold">{guion ? "Editar guion" : "Crear guion"}</h3><button type="button" className="btn-ghost marketing-print-hide" onClick={cerrar}>Cerrar</button></div>
       <input type="hidden" name="escenas_count" value={escenas.length} />
-      <div className="grid sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <label className="text-sm text-gray-400">Marca<select name="marca_id" required value={marcaId} onChange={(e) => { const nextId = e.target.value; setMarcaId(nextId); setPlataforma(marcas.find((m) => m.id === nextId)?.plataformas_activas[0] || ""); }} className="input-field mt-1">{marcas.map((m) => <option key={m.id} value={m.id}>{m.nombre}</option>)}</select></label>
         <label className="text-sm text-gray-400">Título<input name="titulo" required maxLength={200} defaultValue={guion?.titulo} className="input-field mt-1" /></label>
         <label className="text-sm text-gray-400">Plataforma<select name="plataforma" required value={plataforma} onChange={(e) => setPlataforma(e.target.value)} className="input-field mt-1">{plataformasMarca.map((p) => <option key={p}>{p}</option>)}</select></label>

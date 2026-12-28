@@ -114,7 +114,7 @@ export default function Prospeccion({
             {conteo.activos} negocios por trabajar · {ganadosMes} {ganadosMes === 1 ? "venta cerrada" : "ventas cerradas"} este mes
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button onClick={() => setPanel(panel === "importar" ? null : "importar")} className="btn-secondary" aria-expanded={panel === "importar"}>
             <Icon name="importar" className="w-4 h-4" /> Importar base
           </button>

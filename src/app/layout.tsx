@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { GUION_INSTALACION } from "@/lib/instalacion";
 import "./globals.css";
 
 const display = localFont({
@@ -43,6 +44,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="es"
       className={`${display.variable} ${body.variable} ${mono.variable}`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: GUION_INSTALACION }} />
+      </head>
       <body>{children}</body>
     </html>
   );

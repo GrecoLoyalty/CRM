@@ -100,7 +100,7 @@ export default function MarcasPanel({ marcas, clientes }: { marcas: Marca[]; cli
       {marcas.length === 0 ? (
         <div className="card p-8 text-center text-gray-500">Todavía no hay marcas.</div>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {marcas.map((marca) => (
             <article key={marca.id} className="card p-4 space-y-4">
               <div className="flex items-center gap-3 min-w-0">

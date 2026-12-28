@@ -324,7 +324,7 @@ function EditorPublicacion({ publicacion, fechaBase, marcas, perfiles, guiones, 
   return <div className="fixed inset-0 z-50 bg-base-950/80 flex items-center justify-center p-3" onMouseDown={(e) => { if (e.target === e.currentTarget) cerrar(); }}>
     <form action={guardar} className="card w-full max-w-2xl p-5 space-y-4 max-h-[94vh] overflow-y-auto">
       <div className="flex justify-between"><h3 className="font-display text-lg font-semibold">{publicacion ? "Editar publicación" : "Programar publicación"}</h3><button type="button" className="btn-ghost" onClick={cerrar}>Cerrar</button></div>
-      <div className="grid sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <label className="text-sm text-gray-400">Marca<select name="marca_id" required value={marcaId} onChange={(e) => { setMarcaId(e.target.value); setPlataforma(PLATAFORMAS_PUBLICACION[0]); setPlataformaPersonalizada(""); setGuionId(""); }} className="input-field mt-1">{marcas.map((m) => <option key={m.id} value={m.id}>{m.nombre}</option>)}</select></label>
         <label className="text-sm text-gray-400">Plataforma donde se publicará
           <select name="plataforma" required value={plataforma} onChange={(e) => setPlataforma(e.target.value)} className="input-field mt-1">
@@ -360,7 +360,7 @@ function EditorPublicacion({ publicacion, fechaBase, marcas, perfiles, guiones, 
       </div>
       <label className="block text-sm text-gray-400">Caption<textarea name="caption" rows={4} defaultValue={publicacion?.caption} className="input-field mt-1" /></label>
       <label className="block text-sm text-gray-400">Hashtags<textarea name="hashtags" rows={2} placeholder="#marca #tema" defaultValue={publicacion?.hashtags.map((h) => `#${h}`).join(" ")} className="input-field mt-1" /></label>
-      <div className="grid sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <label className="text-sm text-gray-400">Video<input name="video_url" type="url" defaultValue={publicacion?.video_url || ""} className="input-field mt-1" placeholder="https://" /></label>
         <label className="text-sm text-gray-400">Descarga<input name="descarga_url" type="url" defaultValue={publicacion?.descarga_url || ""} className="input-field mt-1" placeholder="https://" /></label>
         <label className="text-sm text-gray-400">Publicación final<input name="publicacion_url" type="url" defaultValue={publicacion?.publicacion_url || ""} className="input-field mt-1" placeholder="https://" /></label>

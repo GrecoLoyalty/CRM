@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import Icon from "@/components/ui/Icon";
+import InstalarApp from "@/components/InstalarApp";
 import { NAV_POR_ROL, itemsDeRol, resolverActivo } from "@/lib/navegacion";
 import { useMensajes } from "@/components/mensajes/MensajesProvider";
 import { olvidarDispositivo } from "@/lib/push-cliente";
@@ -143,6 +144,8 @@ export default function SidebarNav({
           ))}
         </div>
       </nav>
+
+      <InstalarApp compacta={compacta} className={clsx("shrink-0 px-2.5 pb-1", compacta && "flex justify-center")} />
 
       <div className={clsx("shrink-0 border-t border-gray-100/10 p-2.5", compacta ? "flex flex-col items-center gap-1" : "flex items-center gap-2")}>
         <Avatar nombre={perfil.nombre_completo || "?"} url={perfil.avatar_url} className="w-9 h-9" />
