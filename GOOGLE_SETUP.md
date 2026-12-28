@@ -16,6 +16,7 @@ Cloud Console. Esto no depende de qué usuario se conecte después.
 2. En **APIs y servicios → Biblioteca**, activa:
    - **Gmail API**
    - **Google Calendar API**
+   - **Google Drive API** (para guardar los videos de la Fábrica de Reels)
 
 ## 2. Configurar la pantalla de consentimiento OAuth
 
@@ -26,11 +27,17 @@ Cloud Console. Esto no depende de qué usuario se conecte después.
 4. En **Scopes**, agrega:
    - `.../auth/gmail.send`
    - `.../auth/calendar.events`
+   - `.../auth/drive.file` (solo ve los archivos que crea el CRM)
 5. Si elegiste "Externo" y tu app queda en modo **Prueba**, agrega el correo
    de cada persona del equipo en **Usuarios de prueba** — si no, Google les
    bloqueará el login con un error de "app no verificada". Para quitar ese
    límite hay que enviar la app a verificación de Google (tarda días/semanas
    y solo hace falta si vas a tener muchos usuarios externos al dominio).
+
+6. En modo **Prueba**, Google corta la conexión cada 7 días y hay que volver
+   a conectar. Para evitarlo, presiona **Publicar app** en esa misma pantalla.
+   Al conectar saldrá "Google no verificó esta app": entra por *Configuración
+   avanzada → Ir a la app*.
 
 ## 3. Crear las credenciales OAuth
 

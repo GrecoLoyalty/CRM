@@ -10,7 +10,9 @@ type Publicacion = {
   id: string; marca_id: string; plataforma: string; fecha_hora: string; guion_id: string | null;
   caption: string; hashtags: string[]; estado: "pendiente" | "publicado" | "cancelado";
   responsable_id: string | null; video_url: string | null; descarga_url: string | null; publicacion_url: string | null;
+  avisadas?: { perfil_id: string }[];
 };
+const sinTomar = (p: Publicacion) => p.estado === "pendiente" && !p.responsable_id && !!p.avisadas?.length;
 type Vista = "mes" | "semana" | "lista";
 const PLATAFORMAS_PUBLICACION = ["Instagram", "Facebook", "TikTok", "Email-marketing"] as const;
 const OTROS = "Otros";
@@ -293,10 +295,10 @@ function TarjetaPublicacion({ pub, marca, responsable, draggable, onDragStart, o
 }) {
   const hora = new Date(pub.fecha_hora).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
   return <button type="button" draggable={draggable} onDragStart={onDragStart} onClick={onClick}
-    title={`${hora} · ${marca?.nombre || "Marca"} · ${pub.plataforma} · ${responsable?.nombre_completo || "Sin responsable asignado"}`}
+    title={`${hora} · ${marca?.nombre || "Marca"} · ${pub.plataforma} · ${responsable?.nombre_completo || (sinTomar(pub) ? "Por tomar" : "Sin responsable asignado")}`}
     className={`w-full text-left rounded-md px-1.5 py-1 text-[11px] sm:text-xs border-l-2 ${compact ? "truncate" : "sm:py-1.5"} ${pub.estado === "publicado" ? "opacity-60" : ""}`}
     style={{ backgroundColor: `${marca?.color || "#C3A25A"}22`, borderColor: marca?.color || "#C3A25A" }}>
-    <span className="font-mono">{hora}</span>{!compact && <span className="hidden sm:inline"> · {marca?.nombre} · </span>}<span>{pub.plataforma}</span>{!compact && <span className="block truncate text-[11px] opacity-75">{responsable?.nombre_completo || "Sin responsable"}</span>}{pub.estado === "publicado" && " ✓"}
+    <span className="font-mono">{hora}</span>{!compact && <span className="hidden sm:inline"> · {marca?.nombre} · </span>}<span>{pub.plataforma}</span>{!compact && <span className="block truncate text-[11px] opacity-75">{responsable?.nombre_completo || (sinTomar(pub) ? "Por tomar" : "Sin responsable")}</span>}{pub.estado === "publicado" && " ✓"}
   </button>;
 }
 
@@ -353,7 +355,9 @@ function EditorPublicacion({ publicacion, fechaBase, marcas, perfiles, guiones, 
             </option>)}
           </select>
           {perfiles.length === 0 && <span className="block text-xs text-signal-warn mt-1">No hay usuarios activos disponibles. Activa o crea usuarios en Administración → Roles y permisos.</span>}
-          {perfiles.length > 0 && <span className="block text-xs text-gray-500 mt-1">La persona asignada verá este contenido en «Para publicar» y podrá marcarlo como publicado.</span>}
+          {perfiles.length > 0 && <span className="block text-xs text-gray-500 mt-1">{publicacion && sinTomar(publicacion)
+            ? `Ya se avisó a ${publicacion.avisadas!.map((a) => perfiles.find((p) => p.id === a.perfil_id)?.nombre_completo).filter(Boolean).join(", ")}. Quien lo tome primero queda como responsable.`
+            : "Le llega un aviso y lo verá en «Para publicar»."}</span>}
         </label>
         <label className="text-sm text-gray-400">Guion (opcional)<select name="guion_id" value={guionId} onChange={(e) => setGuionId(e.target.value)} className="input-field mt-1"><option value="">Sin guion</option>{opcionesGuion.map((g) => <option key={g.id} value={g.id}>{g.titulo}</option>)}</select></label>
         <label className="text-sm text-gray-400">Estado<select name="estado" defaultValue={publicacion?.estado || "pendiente"} className="input-field mt-1"><option value="pendiente">Pendiente</option><option value="publicado">Publicado</option><option value="cancelado">Cancelado</option></select></label>

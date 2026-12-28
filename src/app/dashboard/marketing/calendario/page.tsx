@@ -7,7 +7,7 @@ export default async function CalendarioMarketingPage() {
     supabase.from("marcas").select("id, nombre, color, plataformas_activas, activa, predeterminada").order("nombre"),
     supabase.rpc("fn_usuarios_asignables_marketing"),
     supabase.from("guiones").select("id, marca_id, titulo").order("titulo"),
-    supabase.from("publicaciones").select("*").order("fecha_hora"),
+    supabase.from("publicaciones").select("*, avisadas:publicacion_personas(perfil_id)").order("fecha_hora"),
   ]);
   if (errorMarcas || errorPerfiles || errorGuiones || errorPublicaciones) {
     console.error("[marketing] No se pudo cargar el calendario:", errorMarcas?.message, errorPerfiles?.message, errorGuiones?.message, errorPublicaciones?.message);

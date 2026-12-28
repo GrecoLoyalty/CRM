@@ -1,113 +1,153 @@
 "use client";
 
 import { useState } from "react";
-import { marcarPublicacion } from "@/app/dashboard/marketing/actions";
+import { marcarPublicacion, soltarPublicacion, tomarPublicacion } from "@/app/dashboard/marketing/actions";
+import clsx from "clsx";
 
-type PublicacionAsignada = {
-  id: string; marca_id: string; plataforma: string; fecha_hora: string;
-  caption: string; hashtags: string[]; video_url: string | null;
-  descarga_url: string | null; publicacion_url: string | null;
-};
+interface Publicacion {
+  id: string;
+  marca_id: string;
+  plataforma: string;
+  fecha_hora: string;
+  caption: string;
+  hashtags: string[];
+  video_url: string | null;
+  descarga_url: string | null;
+  publicacion_url: string | null;
+  responsable_id: string | null;
+  /** Se avisó a varias personas: la primera que la toma la publica. */
+  compartida: boolean;
+}
 type Marca = { id: string; nombre: string; color: string };
 
-function claveFecha(value: string) {
-  const d = new Date(value);
-  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-}
-function inicioSemana(date: Date) {
-  const d = new Date(date);
-  d.setHours(0, 0, 0, 0);
-  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-  return d;
-}
+const DIA = 86_400_000;
+const conGato = (hashtags: string[]) => hashtags.map((h) => `#${h}`).join(" ");
 
-export default function ParaPublicarPanel({ publicaciones, marcas }: { publicaciones: PublicacionAsignada[]; marcas: Marca[] }) {
-  const [error, setError] = useState("");
-  const [completando, setCompletando] = useState("");
+export default function ParaPublicarPanel({ publicaciones, marcas }: { publicaciones: Publicacion[]; marcas: Marca[] }) {
+  const [aviso, setAviso] = useState<{ id: string; texto: string; error: boolean } | null>(null);
+  const [ocupada, setOcupada] = useState("");
+
   const hoy = new Date();
-  const inicio = inicioSemana(hoy);
-  const fin = new Date(inicio);
-  fin.setDate(fin.getDate() + 7);
-  const hoyKey = claveFecha(hoy.toISOString());
-  const semana = publicaciones.filter((p) => {
-    const date = new Date(p.fecha_hora);
-    return date >= inicio && date < fin;
-  }).sort((a, b) => a.fecha_hora.localeCompare(b.fecha_hora));
-  const hoyPublicaciones = semana.filter((p) => claveFecha(p.fecha_hora) === hoyKey);
-  const restoSemana = semana.filter((p) => claveFecha(p.fecha_hora) !== hoyKey);
+  hoy.setHours(0, 0, 0, 0);
+  const enDias = (p: Publicacion) => Math.floor((new Date(p.fecha_hora).getTime() - hoy.getTime()) / DIA);
+  const grupos = [
+    { titulo: "Atrasado", urgente: true, items: publicaciones.filter((p) => enDias(p) < 0) },
+    { titulo: "Hoy", items: publicaciones.filter((p) => enDias(p) === 0) },
+    { titulo: "Próximos 7 días", items: publicaciones.filter((p) => enDias(p) > 0 && enDias(p) <= 7) },
+    { titulo: "Más adelante", items: publicaciones.filter((p) => enDias(p) > 7) },
+  ].filter((g) => g.items.length > 0);
 
-  async function copiar(text: string, label: string) {
+  async function hacer(id: string, accion: () => Promise<{ error: string | null }>) {
+    setOcupada(id);
+    setAviso(null);
     try {
-      await navigator.clipboard.writeText(text);
-      setError("");
+      const { error } = await accion();
+      if (error) setAviso({ id, texto: error, error: true });
     } catch {
-      setError(`No se pudo copiar ${label}. Revisa los permisos del navegador.`);
-    }
-  }
-  async function publicar(item: PublicacionAsignada, form: FormData) {
-    setCompletando(item.id);
-    setError("");
-    try {
-      await marcarPublicacion(item.id, String(form.get("publicacion_url") || ""));
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "No se pudo actualizar la publicación.");
+      setAviso({ id, texto: "No hubo conexión. Intenta otra vez.", error: true });
     } finally {
-      setCompletando("");
+      setOcupada("");
+    }
+  }
+  async function copiar(id: string, texto: string, dicho: string) {
+    try {
+      await navigator.clipboard.writeText(texto);
+      setAviso({ id, texto: dicho, error: false });
+    } catch {
+      setAviso({ id, texto: "No se pudo copiar. Selecciona el texto y cópialo a mano.", error: true });
     }
   }
 
-  return <div className="max-w-4xl mx-auto space-y-5">
-    <header>
-      <p className="text-xs text-accent-soft">Contenido asignado</p>
-      <h2 className="text-2xl font-display font-semibold mt-1">Para publicar</h2>
-      <p className="text-sm text-gray-500 mt-1">Accede al material, copia el texto y marca cada publicación al terminar.</p>
-    </header>
-    {error && <p role="alert" className="rounded-lg border border-signal-urgent/30 bg-signal-urgent/10 px-3 py-2 text-sm text-signal-urgent">{error}</p>}
-    <SeccionPublicar titulo="Hoy" publicaciones={hoyPublicaciones} marcas={marcas} publicar={publicar} completando={completando} copiar={copiar} />
-    <SeccionPublicar titulo="Esta semana" publicaciones={restoSemana} marcas={marcas} publicar={publicar} completando={completando} copiar={copiar} />
-    {!semana.length && <div className="card p-8 text-center"><p className="font-medium text-gray-300">No tienes pendientes para esta semana.</p><p className="text-sm text-gray-500 mt-1">Cuando te asignen contenido aparecerá aquí.</p></div>}
-  </div>;
-}
+  return (
+    <div className="max-w-4xl mx-auto space-y-8">
+      <header>
+        <h1 className="text-4xl font-semibold">Para publicar</h1>
+        <p className="text-gray-400 mt-1">Descarga el video, copia el texto y márcalo al terminar.</p>
+      </header>
 
-function SeccionPublicar({ titulo, publicaciones, marcas, publicar, completando, copiar }: {
-  titulo: string; publicaciones: PublicacionAsignada[]; marcas: Marca[];
-  publicar: (item: PublicacionAsignada, form: FormData) => void;
-  completando: string; copiar: (text: string, label: string) => void;
-}) {
-  return <section className="space-y-3">
-    <h3 className="text-sm font-semibold text-gray-400">{titulo}<span className="ml-2 text-gray-600">{publicaciones.length}</span></h3>
-    {publicaciones.length === 0 ? <div className="card p-4 text-sm text-gray-600">Sin pendientes.</div> : publicaciones.map((item) => {
-      const marca = marcas.find((m) => m.id === item.marca_id);
-      const captionCompleto = [item.caption, item.hashtags.map((h) => `#${h}`).join(" ")].filter(Boolean).join("\n\n");
-      return <article key={item.id} className="card p-4 sm:p-5 space-y-4">
-        <div className="flex items-start gap-3">
-          <span className="w-1.5 self-stretch rounded-full shrink-0" style={{ backgroundColor: marca?.color || "#C3A25A" }} />
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h4 className="font-semibold text-gray-100">{marca?.nombre || "Marca"}</h4>
-              <span className="badge">{item.plataforma}</span>
-            </div>
-            <p className="text-xs text-gray-500 mt-1">{new Date(item.fecha_hora).toLocaleString("es-MX", { weekday: "long", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
-          </div>
+      {/* Si alguien más la tomó, la tarjeta ya no está: el motivo se dice aquí. */}
+      {aviso?.error && !publicaciones.some((p) => p.id === aviso.id) && (
+        <p role="alert" className="card px-4 py-3 text-signal-warn">{aviso.texto}</p>
+      )}
+
+      {grupos.length === 0 && (
+        <div className="card p-10 text-center">
+          <p className="text-gray-100">No tienes contenido pendiente.</p>
+          <p className="text-sm text-gray-400 mt-1">Cuando haya un reel listo te llega un aviso y aparece aquí.</p>
         </div>
-        {item.caption && <p className="text-sm text-gray-300 whitespace-pre-wrap break-words">{item.caption}</p>}
-        {item.hashtags.length > 0 && <p className="text-sm text-accent-soft break-words">{item.hashtags.map((h) => `#${h}`).join(" ")}</p>}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {item.video_url ? <a href={item.video_url} target="_blank" rel="noopener noreferrer" className="btn-secondary justify-center">Abrir video</a> : <span className="btn-secondary justify-center opacity-40 pointer-events-none">Video no agregado</span>}
-          {item.descarga_url ? <a href={item.descarga_url} target="_blank" rel="noopener noreferrer" className="btn-secondary justify-center">Descargar video ↗</a> : <span className="btn-secondary justify-center opacity-40 pointer-events-none">Descarga no agregada</span>}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button className="btn-ghost flex-1 min-w-36" onClick={() => copiar(item.caption, "el caption")}>Copiar caption</button>
-          <button className="btn-ghost flex-1 min-w-36" onClick={() => copiar(item.hashtags.map((h) => `#${h}`).join(" "), "los hashtags")}>Copiar hashtags</button>
-          <button className="btn-ghost flex-1 min-w-36" onClick={() => copiar(captionCompleto, "el texto completo")}>Copiar todo</button>
-        </div>
-        <form action={(form) => publicar(item, form)} className="flex flex-col sm:flex-row gap-2 border-t border-base-700 pt-3">
-          <input name="publicacion_url" type="url" defaultValue={item.publicacion_url || ""} placeholder="Link final al publicar (opcional)" className="input-field flex-1 min-w-0" />
-          <button disabled={completando === item.id} className="btn-primary justify-center shrink-0">
-            {completando === item.id ? "Guardando…" : "Marcar publicado"}
-          </button>
-        </form>
-      </article>;
-    })}
-  </section>;
+      )}
+
+      {grupos.map((grupo) => (
+        <section key={grupo.titulo} className="space-y-3">
+          <h2 className={clsx("text-2xl font-semibold", grupo.urgente && "text-signal-urgent")}>
+            {grupo.titulo} <span className="text-base font-body font-normal text-gray-400">{grupo.items.length}</span>
+          </h2>
+          {grupo.items.map((p) => {
+            const marca = marcas.find((m) => m.id === p.marca_id);
+            const libre = !p.responsable_id;
+            const texto = [p.caption, conGato(p.hashtags)].filter(Boolean).join("\n\n");
+            return (
+              <article key={p.id} className="card p-4 sm:p-5 space-y-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h3 className="text-xl font-semibold flex items-center gap-2.5">
+                      <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: marca?.color || "#C3A25A" }} />
+                      {marca?.nombre || "Marca"} en {p.plataforma}
+                    </h3>
+                    <p className="text-sm text-gray-400 mt-1">
+                      {new Date(p.fecha_hora).toLocaleString("es-MX", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })}
+                    </p>
+                  </div>
+                  {libre ? (
+                    <button className="btn-primary shrink-0" disabled={ocupada === p.id} onClick={() => hacer(p.id, () => tomarPublicacion(p.id))}>
+                      {ocupada === p.id ? "Un momento…" : "Lo tomo"}
+                    </button>
+                  ) : (
+                    p.compartida && (
+                      <button className="btn-ghost text-sm shrink-0" disabled={ocupada === p.id} onClick={() => hacer(p.id, () => soltarPublicacion(p.id))}>
+                        Ya no puedo
+                      </button>
+                    )
+                  )}
+                </div>
+
+                {libre && p.compartida && <p className="text-sm text-accent-soft">Se avisó a varias personas. Quien lo tome primero lo publica.</p>}
+                {texto && <p className="text-sm text-gray-200 whitespace-pre-wrap [overflow-wrap:anywhere]">{texto}</p>}
+
+                <div className="flex flex-wrap gap-2">
+                  {p.descarga_url && <a href={p.descarga_url} target="_blank" rel="noopener noreferrer" className="btn-secondary text-sm">Descargar video</a>}
+                  {p.video_url && <a href={p.video_url} target="_blank" rel="noopener noreferrer" className="btn-secondary text-sm">Ver video</a>}
+                  {!p.video_url && !p.descarga_url && <span className="text-sm text-signal-warn py-2">Falta agregar el video</span>}
+                  {texto && <button className="btn-secondary text-sm" onClick={() => copiar(p.id, texto, "Texto y hashtags copiados.")}>Copiar todo</button>}
+                  {p.caption && p.hashtags.length > 0 && (
+                    <>
+                      <button className="btn-ghost text-sm" onClick={() => copiar(p.id, p.caption, "Texto copiado.")}>Solo texto</button>
+                      <button className="btn-ghost text-sm" onClick={() => copiar(p.id, conGato(p.hashtags), "Hashtags copiados.")}>Solo hashtags</button>
+                    </>
+                  )}
+                </div>
+                {aviso?.id === p.id && (
+                  <p role={aviso.error ? "alert" : "status"} className={clsx("text-sm", aviso.error ? "text-signal-urgent" : "text-signal-ok")}>{aviso.texto}</p>
+                )}
+
+                {!libre && (
+                  <form
+                    className="flex flex-col sm:flex-row gap-2 border-t border-base-600/60 pt-4"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const url = String(new FormData(e.currentTarget).get("url") || "");
+                      hacer(p.id, () => marcarPublicacion(p.id, url));
+                    }}
+                  >
+                    <input name="url" type="url" defaultValue={p.publicacion_url || ""} placeholder="Link de la publicación (opcional)" aria-label="Link de la publicación" className="input-field flex-1 min-w-0" />
+                    <button disabled={ocupada === p.id} className="btn-primary shrink-0">{ocupada === p.id ? "Guardando…" : "Ya lo publiqué"}</button>
+                  </form>
+                )}
+              </article>
+            );
+          })}
+        </section>
+      ))}
+    </div>
+  );
 }

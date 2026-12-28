@@ -6,22 +6,26 @@ export default async function ParaPublicarPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const ahora = new Date();
-  const desde = new Date(ahora);
-  desde.setDate(desde.getDate() - 1);
-  desde.setHours(0, 0, 0, 0);
-  const hasta = new Date(ahora);
-  hasta.setDate(hasta.getDate() + 8);
-  hasta.setHours(23, 59, 59, 999);
-  const [{ data: publicaciones, error: errorPublicaciones }, { data: marcas, error: errorMarcas }] = await Promise.all([
-    supabase.from("publicaciones").select("id, marca_id, plataforma, fecha_hora, caption, hashtags, video_url, descarga_url, publicacion_url")
-      .eq("responsable_id", user.id).eq("estado", "pendiente")
-      .gte("fecha_hora", desde.toISOString()).lte("fecha_hora", hasta.toISOString()).order("fecha_hora"),
+  const { data: avisadas } = await supabase.from("publicacion_personas").select("publicacion_id").eq("perfil_id", user.id);
+  const ids = (avisadas || []).map((a) => a.publicacion_id);
+  const campos = "id, marca_id, plataforma, fecha_hora, caption, hashtags, video_url, descarga_url, publicacion_url, responsable_id, reel_id, avisadas:publicacion_personas(perfil_id)";
+  const ahora = Date.now();
+  const pendientes = () =>
+    supabase.from("publicaciones").select(campos).eq("estado", "pendiente")
+      .gte("fecha_hora", new Date(ahora - 30 * 86_400_000).toISOString())
+      .lte("fecha_hora", new Date(ahora + 45 * 86_400_000).toISOString());
+  const [mias, porTomar, marcas] = await Promise.all([
+    pendientes().eq("responsable_id", user.id),
+    ids.length ? pendientes().is("responsable_id", null).in("id", ids) : Promise.resolve({ data: [], error: null }),
     supabase.from("marcas").select("id, nombre, color"),
   ]);
-  if (errorPublicaciones || errorMarcas) {
-    console.error("[marketing] No se pudieron cargar los pendientes de publicación:", errorPublicaciones?.message, errorMarcas?.message);
+  const falla = mias.error || porTomar.error || marcas.error;
+  if (falla) {
+    console.error("[marketing] No se pudieron cargar los pendientes de publicación:", falla.message);
     throw new Error("No se pudieron cargar tus pendientes de publicación.");
   }
-  return <ParaPublicarPanel publicaciones={publicaciones || []} marcas={marcas || []} />;
+  const publicaciones = [...(mias.data || []), ...(porTomar.data || [])]
+    .map(({ avisadas: personas, ...p }: any) => ({ ...p, compartida: personas.length > 1 }))
+    .sort((a, b) => a.fecha_hora.localeCompare(b.fecha_hora));
+  return <ParaPublicarPanel publicaciones={publicaciones} marcas={marcas.data || []} />;
 }

@@ -35,7 +35,19 @@ export default async function InicioPage() {
   const vende = esDireccion || rol === "vendedor";
   const nada = Promise.resolve({ data: [] as any[], count: 0 });
 
-  const [tareas, eventos, llamadas, tickets, resumen, semaforos, metas, porAnalizar, sinResponsable, vencidas] = await Promise.all([
+  const { data: avisadas } = await supabase.from("publicacion_personas").select("publicacion_id").eq("perfil_id", yo);
+  const idsAvisadas = (avisadas || []).map((a) => a.publicacion_id);
+  const porPublicar = () =>
+    supabase
+      .from("publicaciones")
+      .select("id, plataforma, fecha_hora, marca:marcas(nombre)")
+      .eq("estado", "pendiente")
+      .gte("fecha_hora", new Date(Date.now() - 7 * 86_400_000).toISOString())
+      .lt("fecha_hora", `${hoyMx(3)}T00:00:00-06:00`);
+
+  const [publicarMias, publicarLibres, tareas, eventos, llamadas, tickets, resumen, semaforos, metas, porAnalizar, sinResponsable, vencidas] = await Promise.all([
+    porPublicar().eq("responsable_id", yo),
+    idsAvisadas.length ? porPublicar().is("responsable_id", null).in("id", idsAvisadas) : nada,
     supabase
       .from("tareas")
       .select("id, titulo, origen, depto, fecha_pactada_entrega, cliente:clientes(nombre_empresa)")
@@ -105,6 +117,19 @@ export default async function InicioPage() {
         orden: e.fecha_inicio,
         href: "/dashboard/calendario",
       })),
+    ...([...(publicarMias.data || []), ...(publicarLibres.data || [])] as any[]).map((p) => {
+      const dia = new Date(p.fecha_hora).toLocaleDateString("en-CA", { timeZone: "America/Mexico_City" });
+      return {
+        clave: p.id,
+        icono: "enviar" as IconName,
+        titulo: `Publicar en ${p.plataforma}`,
+        detalle: p.marca?.nombre || "Contenido",
+        cuando: cuando(dia),
+        tono: tono(dia),
+        orden: dia,
+        href: "/dashboard/marketing/para-publicar",
+      };
+    }),
     ...((llamadas.data || []) as any[]).map((c) => ({
       clave: c.id,
       icono: "telefono" as IconName,

@@ -24,6 +24,8 @@ export function rutaDeAviso(tipo: string, clienteId?: string | null): string {
       return "/dashboard/tickets";
     case "evento_calendario":
       return "/dashboard/calendario";
+    case "publicacion":
+      return "/dashboard/marketing/para-publicar";
     case "chat_equipo":
       return "/dashboard/mensajes";
     case "chat_cliente":
@@ -38,6 +40,7 @@ export function iconoDeAviso(tipo: string): string {
   if (tipo === "tarea_sin_responsable") return "⚠️";
   if (tipo.startsWith("tarea")) return "✅";
   if (tipo.startsWith("cliente")) return "🏢";
+  if (tipo === "publicacion") return "🎬";
   if (tipo === "ticket") return "🎫";
   if (tipo === "evento_calendario") return "📅";
   return "🔔";

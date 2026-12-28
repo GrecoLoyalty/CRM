@@ -210,3 +210,23 @@ El CRM se instala desde el navegador con el botón **Instalar app** (menú y pan
 El botón solo aparece en el sitio publicado con `https` (o en `localhost`) y si la app aún no está instalada.
 
 **APK de Android (`com.gresanova.crm`).** Abre `https://crm-gresa.vercel.app` a pantalla completa con el motor de Chrome y muestra los avisos a nombre de GRESANOVA. No contiene claves ni datos. `public/.well-known/assetlinks.json` es lo que le quita la barra de dirección: no lo borres. Si cambia el dominio, hay que generar otro APK. El archivo de firma no se guarda en este repositorio.
+
+---
+
+## 11. Fábrica de Reels
+
+La fábrica (programa local, en otra carpeta) envía al CRM los reels aprobados:
+
+1. **Aprobar y enviar** en la fábrica → `POST /api/fabrica/reels` registra el reel y abre una subida en Google Drive. El video va directo de la fábrica a Drive.
+2. `POST /api/fabrica/reels/listo` comprueba el archivo, crea una publicación por red, reparte las fechas y avisa a las personas elegidas.
+3. En **Para publicar**, la primera persona que toca **Lo tomo** se queda como responsable.
+4. Cada mañana (`vercel.json`, 9:00 en Morelos) llega el recordatorio de lo que toca hoy y lo atrasado.
+
+**Fechas** (`src/lib/campana.ts`): los reels pendientes de cada marca se reparten en 30 días en Instagram, Facebook y TikTok. El mismo video nunca sale el mismo día en dos redes. Se recalculan con cada reel nuevo, salvo lo que ya se publicó, alguien tomó, se movió a mano o sale mañana.
+
+**Para activarlo:**
+1. Corre `supabase/migrations/0051_fabrica_de_reels.sql` y publica.
+2. Activa la API de Google Drive (`GOOGLE_SETUP.md`).
+3. En **Integraciones → Fábrica de Reels**, conecta Drive y crea la clave. Pégala en la fábrica, en "Conexión con el CRM".
+
+Opcional: con la variable `CRON_SECRET` en Vercel, el recordatorio solo lo puede disparar Vercel.

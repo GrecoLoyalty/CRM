@@ -1,8 +1,11 @@
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { estadoConexionGoogle } from "@/lib/google/tokens";
-import { googleSharedCalendarConfig } from "@/lib/google/config";
+import { googleEnvOk, googleSharedCalendarConfig } from "@/lib/google/config";
+import { tieneDrive } from "@/lib/google/drive";
+import { ROLES_CONTENIDO } from "@/lib/fabrica";
 import BotonGoogle from "@/components/integraciones/BotonGoogle";
 import AvisoGoogle from "@/components/integraciones/AvisoGoogle";
+import ConexionFabrica from "@/components/integraciones/ConexionFabrica";
 
 export default async function IntegracionesPage() {
   const supabase = createClient();
@@ -14,6 +17,18 @@ export default async function IntegracionesPage() {
   const conexionPersonal = user ? await estadoConexionGoogle(user.id) : null;
   const conexionCentral = calendarioCompartido && calendarioCompartido.profileId !== user?.id
     ? await estadoConexionGoogle(calendarioCompartido.profileId)
+    : null;
+
+  const { data: perfil } = user ? await supabase.from("perfiles").select("role").eq("id", user.id).single() : { data: null };
+  const fabrica = user && perfil && ROLES_CONTENIDO.includes(perfil.role)
+    ? {
+        drive: await tieneDrive(user.id),
+        conexiones: (await createServiceClient()
+          .from("fabrica_conexiones")
+          .select("id, clave_final, created_at, ultimo_uso_at")
+          .eq("creada_por", user.id)
+          .order("created_at", { ascending: false })).data || [],
+      }
     : null;
 
   return (
@@ -63,10 +78,13 @@ export default async function IntegracionesPage() {
         </div>
       )}
 
+      {fabrica && <ConexionFabrica googleListo={googleEnvOk()} {...fabrica} />}
+
       <div className="text-xs text-gray-600 space-y-1">
-        <p>Al conectar, autorizas dos permisos concretos de tu cuenta de Google:</p>
+        <p>Al conectar, autorizas permisos concretos de tu cuenta de Google:</p>
         <p>· Enviar correos en tu nombre (no leemos tu bandeja de entrada).</p>
         <p>· Crear, editar y borrar eventos en tu calendario personal desde la agenda personal del CRM.</p>
+        {fabrica && <p>· Con “Conectar Drive”: guardar ahí los reels. Cualquiera con el enlace podrá ver esos videos; el resto de tu Drive no se toca.</p>}
         {calendarioCompartido && <p>· Los eventos compartidos usan la cuenta central configurada para el equipo.</p>}
         <p>Puedes desconectar tu cuenta en cualquier momento desde aquí, o revocar el acceso directamente en tu cuenta de Google.</p>
       </div>

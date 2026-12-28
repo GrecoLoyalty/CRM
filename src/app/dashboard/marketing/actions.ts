@@ -2,6 +2,8 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import { notificarPerfilesCRM } from "@/lib/notificaciones";
+import { fechaCorta } from "@/lib/fecha";
 
 type EscenaInput = {
   visual: string;
@@ -209,7 +211,7 @@ export async function guardarPublicacion(input: PublicacionInput) {
   if (plataforma.length > 100) throw new Error("La plataforma no puede superar 100 caracteres.");
   const { data: marca, error: errorMarca } = await supabase
     .from("marcas")
-    .select("plataformas_activas, activa")
+    .select("nombre, plataformas_activas, activa")
     .eq("id", input.marca_id)
     .single();
   if (errorMarca || !marca) throw new Error(errorMarca?.message || "La marca seleccionada no existe.");
@@ -244,10 +246,24 @@ export async function guardarPublicacion(input: PublicacionInput) {
       .eq("id", input.marca_id);
     if (errorPlataformas) throw new Error(errorPlataformas.message);
   }
+  const { data: previa } = input.id
+    ? await supabase.from("publicaciones").select("responsable_id").eq("id", input.id).single()
+    : { data: null };
   const { error } = input.id
     ? await supabase.from("publicaciones").update(payload).eq("id", input.id).select("id").single()
     : await supabase.from("publicaciones").insert({ ...payload, creado_por: user.id });
   if (error) throw new Error(error.message);
+  if (payload.responsable_id && payload.estado === "pendiente" && payload.responsable_id !== previa?.responsable_id) {
+    const dia = new Date(payload.fecha_hora).toLocaleDateString("en-CA", { timeZone: "America/Mexico_City" });
+    await notificarPerfilesCRM({
+      perfilIds: [payload.responsable_id],
+      remitenteId: user.id,
+      tipo: "publicacion",
+      titulo: `Te toca publicar: ${marca.nombre}`,
+      mensaje: `${plataforma}, ${fechaCorta(dia)}.${payload.video_url ? "" : " Falta agregar el video."}`,
+      correoSoloSinPush: true,
+    });
+  }
   invalidarMarketing();
 }
 
@@ -267,15 +283,29 @@ export async function eliminarPublicacion(id: string) {
   invalidarMarketing();
 }
 
-export async function marcarPublicacion(id: string, publicacionUrl: string) {
-  const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error("Inicia sesión para publicar contenido.");
-  const url = normalizarUrl(publicacionUrl, "publicación");
-  const { error } = await supabase.rpc("fn_marcar_publicacion", {
-    p_id: id,
-    p_publicacion_url: url,
-  });
-  if (error) throw new Error(error.message);
+export async function marcarPublicacion(id: string, publicacionUrl: string): Promise<{ error: string | null }> {
+  let url: string | null;
+  try {
+    url = normalizarUrl(publicacionUrl, "publicación");
+  } catch (e: any) {
+    return { error: e.message };
+  }
+  const { error } = await createClient().rpc("fn_marcar_publicacion", { p_id: id, p_publicacion_url: url });
   invalidarMarketing();
+  return { error: error?.message || null };
+}
+
+// Devuelven el motivo en lugar de lanzarlo: en producción Next oculta el mensaje.
+async function accionPublicacion(funcion: "fn_tomar_publicacion" | "fn_soltar_publicacion", id: string) {
+  const { error } = await createClient().rpc(funcion, { p_id: id });
+  invalidarMarketing();
+  return { error: error?.message || null };
+}
+
+export async function tomarPublicacion(id: string) {
+  return accionPublicacion("fn_tomar_publicacion", id);
+}
+
+export async function soltarPublicacion(id: string) {
+  return accionPublicacion("fn_soltar_publicacion", id);
 }
